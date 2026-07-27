@@ -1,0 +1,25 @@
+# Secrets — never commit real credentials
+.env
+.env.*
+*.key.json
+
+# Database — contains real customer data
+*.db
+*.sqlite
+*.sqlite3
+
+# Backups — also contains real customer data
+backups/
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

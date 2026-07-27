@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login – MithaiKrishna</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    body { background:linear-gradient(135deg,var(--dark-brown) 0%,var(--medium-brown) 100%); min-height:100vh; display:flex; align-items:center; justify-content:center; }
+    .login-card { background:white; border-radius:20px; padding:48px; max-width:420px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+    .login-header { text-align:center; margin-bottom:32px; }
+    .login-header .icon { font-size:56px; display:block; margin-bottom:12px; }
+    .login-header .logo-img { height:80px; width:auto; max-width:100px; object-fit:contain; margin:0 auto 12px; display:block; border-radius:12px; box-shadow:0 4px 16px rgba(139,26,26,0.15); }
+    .login-header .krishna-name { font-family:'Caveat',cursive; font-weight:700; }
+    .login-header h1 { font-family:'Playfair Display',serif; font-size:26px; color:var(--dark-brown); }
+    .login-header p { font-size:13px; color:var(--text-light); margin-top:6px; }
+    .error-msg   { background:#FEE;color:#c00;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;display:none; }
+    .success-msg { background:#f0fdf4;color:#16a34a;border:1px solid #86efac;padding:12px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;display:none;line-height:1.6; }
+    .back-link { display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-light);cursor:pointer;margin-bottom:20px;font-weight:600;background:none;border:none;padding:0;font-family:inherit; }
+    .back-link:hover { color:var(--red); }
+    .forgot-link { display:block;text-align:right;font-size:12px;color:var(--text-light);cursor:pointer;margin-top:-8px;margin-bottom:20px;font-weight:600; }
+    .forgot-link:hover { color:var(--red); }
+    .screen { display:none; }
+    .screen.active { display:block; }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-header">
+      <img src="/images/logo.png" alt="MithaiKrishna" class="logo-img"/>
+      <h1>Admin Panel</h1>
+      <p>Mithai<span class="krishna-name">Krishna</span> Management System</p>
+    </div>
+
+    <!-- SCREEN 1: LOGIN -->
+    <div id="screen-login" class="screen active">
+      <div class="error-msg" id="login-err"></div>
+      <div class="form-group">
+        <label>Admin Email</label>
+        <input type="email" id="email" placeholder="Enter admin email" onkeydown="if(event.key==='Enter')adminLogin()"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')adminLogin()"/>
+      </div>
+      <span class="forgot-link" onclick="showScreen('screen-forgot')">Forgot password?</span>
+      <button class="btn-primary" style="width:100%;padding:14px" onclick="adminLogin()" id="login-btn">Login to Admin Panel →</button>
+    </div>
+
+    <!-- SCREEN 2: FORGOT PASSWORD -->
+    <div id="screen-forgot" class="screen">
+      <button class="back-link" onclick="showScreen('screen-login')">← Back to Login</button>
+      <h2 style="font-family:'Playfair Display',serif;font-size:20px;color:var(--dark-brown);margin-bottom:8px">Reset Password</h2>
+      <p style="font-size:13px;color:var(--text-light);margin-bottom:24px;line-height:1.6">Enter your admin email and we'll send a reset link to your inbox.</p>
+      <div class="error-msg"   id="forgot-err"></div>
+      <div class="success-msg" id="forgot-ok"></div>
+      <div class="form-group">
+        <label>Admin Email</label>
+        <input type="email" id="reset-email" placeholder="Enter your admin email" onkeydown="if(event.key==='Enter')sendReset()"/>
+      </div>
+      <button class="btn-primary" style="width:100%;padding:14px" onclick="sendReset()" id="reset-btn">Send Reset Link →</button>
+    </div>
+
+    <!-- SCREEN 3: NEW PASSWORD -->
+    <div id="screen-newpass" class="screen">
+      <h2 style="font-family:'Playfair Display',serif;font-size:20px;color:var(--dark-brown);margin-bottom:8px">Set New Password</h2>
+      <p style="font-size:13px;color:var(--text-light);margin-bottom:24px">Choose a strong new password for your admin account.</p>
+      <div class="error-msg"   id="newpass-err"></div>
+      <div class="success-msg" id="newpass-ok"></div>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" id="new-password" placeholder="Min 8 characters" onkeydown="if(event.key==='Enter')resetPassword()"/>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" id="confirm-password" placeholder="Re-enter new password" onkeydown="if(event.key==='Enter')resetPassword()"/>
+      </div>
+      <button class="btn-primary" style="width:100%;padding:14px" onclick="resetPassword()" id="newpass-btn">Update Password →</button>
+    </div>
+  </div>
+
+  <script src="/js/admin-auth.js"></script>
+  <script>
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    const urlToken = new URLSearchParams(location.search).get('token');
+    if (urlToken) {
+      showScreen('screen-newpass');
+      api('/reset/verify/' + urlToken).then(d => {
+        if (!d.valid) {
+          document.getElementById('newpass-err').textContent = d.error || 'Reset link is invalid or expired.';
+          document.getElementById('newpass-err').style.display = 'block';
+          document.getElementById('newpass-btn').disabled = true;
+        }
+      });
+    }
+
+    async function adminLogin() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const err = document.getElementById('login-err');
+      const btn = document.getElementById('login-btn');
+      err.style.display = 'none';
+      if (!email || !password) { err.textContent = 'Please enter email and password.'; err.style.display = 'block'; return; }
+      btn.textContent = 'Logging in...'; btn.disabled = true;
+      const data = await api('/auth/admin-login', 'POST', { email, password });
+      btn.textContent = 'Login to Admin Panel →'; btn.disabled = false;
+      if (data.success && ['admin','manager','staff'].includes(data.user.role)) {
+        Auth.setAuth(data.token, data.user);
+        window.location.href = '/admin';
+      } else if (data.success) {
+        err.textContent = 'Access denied. Admin/Staff only.';
+        err.style.display = 'block';
+      } else {
+        err.textContent = data.error || 'Invalid credentials.';
+        err.style.display = 'block';
+      }
+    }
+
+    async function sendReset() {
+      const email = document.getElementById('reset-email').value.trim();
+      const err = document.getElementById('forgot-err');
+      const ok  = document.getElementById('forgot-ok');
+      const btn = document.getElementById('reset-btn');
+      err.style.display = 'none'; ok.style.display = 'none';
+      if (!email) { err.textContent = 'Please enter your email.'; err.style.display = 'block'; return; }
+      btn.textContent = 'Sending...'; btn.disabled = true;
+      const data = await api('/reset/admin-forgot', 'POST', { email });
+      btn.textContent = 'Send Reset Link →'; btn.disabled = false;
+      if (data.success) {
+        ok.innerHTML = '✅ Reset link sent to <strong>' + email + '</strong>!<br>Check your inbox and click the link within 1 hour.';
+        ok.style.display = 'block';
+        btn.style.display = 'none';
+      } else {
+        err.textContent = data.error || 'Something went wrong. Try again.';
+        err.style.display = 'block';
+      }
+    }
+
+    async function resetPassword() {
+      const newPass  = document.getElementById('new-password').value;
+      const confPass = document.getElementById('confirm-password').value;
+      const err = document.getElementById('newpass-err');
+      const ok  = document.getElementById('newpass-ok');
+      const btn = document.getElementById('newpass-btn');
+      err.style.display = 'none'; ok.style.display = 'none';
+      if (!newPass || newPass.length < 8) { err.textContent = 'Password must be at least 8 characters.'; err.style.display = 'block'; return; }
+      if (newPass !== confPass) { err.textContent = 'Passwords do not match.'; err.style.display = 'block'; return; }
+      btn.textContent = 'Updating...'; btn.disabled = true;
+      const data = await api('/reset/reset', 'POST', { token: urlToken, password: newPass });
+      btn.textContent = 'Update Password →'; btn.disabled = false;
+      if (data.success) {
+        ok.innerHTML = '✅ Password updated! Redirecting to login...';
+        ok.style.display = 'block';
+        btn.style.display = 'none';
+        setTimeout(() => { window.location.href = '/admin/login'; }, 2500);
+      } else {
+        err.textContent = data.error || 'Failed to reset. Try again.';
+        err.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>

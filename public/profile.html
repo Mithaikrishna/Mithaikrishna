@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>My Profile – MithaiKrishna</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="/css/enhancements.css"/>
+  <link rel="stylesheet" href="/css/mobile.css"/>
+  <style>
+    .profile-grid { display:grid; grid-template-columns:280px 1fr; gap:28px; max-width:1100px; margin:0 auto; }
+    .profile-sidebar { position:sticky; top:90px; height:fit-content; }
+    .profile-card { background:white; border-radius:var(--radius); padding:28px; box-shadow:var(--shadow); margin-bottom:20px; }
+    .profile-card h3 { font-family:'Playfair Display',serif; font-size:18px; color:var(--text-dark); margin-bottom:18px; padding-bottom:12px; border-bottom:2px solid var(--cream-dark); }
+    .profile-nav-link { display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:10px; cursor:pointer; font-size:14px; font-weight:700; color:var(--text-dark); transition:all 0.2s; border:none; background:none; width:100%; text-align:left; font-family:'Nunito',sans-serif; }
+    .profile-nav-link:hover, .profile-nav-link.active { background:#FFF0F0; color:var(--red); }
+    .profile-nav-link .icon { font-size:18px; }
+    .address-card { background:var(--cream); border-radius:12px; padding:18px; margin-bottom:12px; border:2px solid transparent; position:relative; transition:all 0.2s; }
+    .address-card.default { border-color:var(--gold); background:#FFFBF0; }
+    .address-card:hover { border-color:var(--red); }
+    .address-label { font-size:11px; font-weight:800; color:var(--red); letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+    .address-text { font-size:14px; color:var(--text-dark); font-weight:600; line-height:1.6; }
+    .address-phone { font-size:13px; color:var(--text-light); font-weight:600; margin-top:4px; }
+    .default-badge { background:var(--gold); color:var(--red); padding:2px 10px; border-radius:10px; font-size:10px; font-weight:800; display:inline-block; margin-bottom:6px; }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+    @media(max-width:768px) { .profile-grid{grid-template-columns:1fr} .profile-sidebar{position:static} }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="logo">
+    <img src="/images/logo.png" class="logo-img" onerror="this.style.display='none'" alt="logo"/>
+    <div><div class="logo-text">Mithai<span class="logo-krishna">Krishna</span></div><div class="logo-sub">A TRADITIONAL 1950 PURE GHEE SWEETS</div></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li><li><a href="/shop">Shop</a></li>
+    <li><a href="/search">🔍 Search</a></li>
+    <li><a href="/orders">My Orders</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+    <div class="nav-icons">
+    <a href="https://instagram.com" target="_blank" class="nav-icon-btn" title="Instagram" aria-label="Instagram">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+    </a>
+    <a href="/search" class="nav-icon-btn" title="Search" aria-label="Search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    </a>
+    <button class="nav-icon-btn" id="nav-auth-btn" onclick="window.location.href='/account'" title="Account" aria-label="Account">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-icon-label" id="nav-user-label"></span>
+    </button>
+    <a href="/cart" class="nav-icon-btn nav-cart-icon" title="Cart" aria-label="Cart">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="cart-badge cart-count" style="position:absolute;top:-6px;right:-6px">0</span>
+    </a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1>My Profile 👤</h1>
+  <p>Manage your account, addresses and preferences</p>
+</div>
+
+<section class="section">
+  <div class="profile-grid" id="profile-content">
+    <div class="loading" style="grid-column:1/-1"><div class="spinner"></div>Loading profile...</div>
+  </div>
+</section>
+
+<!-- ADD ADDRESS MODAL -->
+<div class="modal-overlay" id="addr-modal" onclick="if(event.target===this)closeModal('addr-modal')">
+  <div class="modal" style="max-width:480px;position:relative">
+    <button class="modal-close" onclick="closeModal('addr-modal')">×</button>
+    <h2 id="addr-modal-title">Add New Address</h2>
+    <input type="hidden" id="addr-id"/>
+    <div class="form-group">
+      <label>Address Label</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        ${['🏠 Home','🏢 Office','👨‍👩‍👧 Family','📍 Other'].map(l => `<button onclick="setLabel('${l}')" style="padding:6px 14px;border-radius:20px;border:1.5px solid #e0d0c0;background:white;cursor:pointer;font-size:13px;font-family:Nunito,sans-serif;font-weight:700;transition:all 0.2s" onmouseover="this.style.borderColor='var(--red)'" onmouseout="this.style.borderColor='#e0d0c0'">${l}</button>`).join('')}
+      </div>
+      <input id="addr-label" placeholder="e.g. Home, Office..." value="🏠 Home"/>
+    </div>
+    <div class="form-group"><label>Full Address *</label><textarea id="addr-address" rows="3" placeholder="House no, Street, Area, City, Pincode..."></textarea></div>
+    <div class="form-group"><label>Phone for Delivery</label><input id="addr-phone" placeholder="+91 XXXXX XXXXX"/></div>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:20px;font-size:14px;font-weight:700">
+      <input type="checkbox" id="addr-default"/> Set as default address
+    </label>
+    <button class="btn-primary" style="width:100%" onclick="saveAddress()">💾 Save Address</button>
+  </div>
+</div>
+
+
+<button id="back-top-btn" class="back-top">↑</button>
+
+<script src="/js/main.js"></script>
+<script src="/js/enhancements.js"></script>
+<script>
+function setLabel(label) { document.getElementById('addr-label').value = label; }
+
+async function loadProfile() {
+  if (!Auth.isLoggedIn()) {
+    window.location.href = '/account?return=/profile';
+    return;
+  }
+  // Get fresh user data from server (not just localStorage)
+  const userData = await api('/users/profile');
+  const user = (userData && userData.id) ? userData : Auth.getUser();
+  if (user && user.id) Auth.setAuth(Auth.getToken(), user); // update localStorage
+
+  const addresses = await api('/addresses');
+  const ordersRaw = await api('/orders/my');
+  // Safely handle orders - could be array or error object
+  const orders = Array.isArray(ordersRaw) ? ordersRaw : [];
+
+  document.getElementById('profile-content').innerHTML = `
+    <div class="profile-sidebar">
+      <!-- Profile Card -->
+      <div class="profile-card">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="width:80px;height:80px;background:linear-gradient(135deg,var(--red),var(--light-red));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:white;margin:0 auto 12px;font-family:Nunito,sans-serif">${(user.name||'U')[0].toUpperCase()}</div>
+          <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--text-dark);font-weight:700">${user.name}</div>
+          <div style="font-size:13px;color:var(--text-light);font-weight:600;margin-top:4px">${user.email||''}</div>
+          ${user.phone ? `<div style="font-size:13px;color:var(--text-light);font-weight:600">📞 ${user.phone}</div>` : ''}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center">
+          <div style="background:var(--cream);border-radius:10px;padding:12px">
+            <div style="font-size:22px;font-weight:800;color:var(--red)">${orders.length}</div>
+            <div style="font-size:11px;color:var(--text-light);font-weight:700">Orders</div>
+          </div>
+          <div style="background:var(--cream);border-radius:10px;padding:12px">
+            <div style="font-size:22px;font-weight:800;color:var(--red)">${addresses.length}</div>
+            <div style="font-size:11px;color:var(--text-light);font-weight:700">Addresses</div>
+          </div>
+        </div>
+      </div>
+      <!-- Navigation -->
+      <div class="profile-card">
+        <button class="profile-nav-link active" onclick="showProfileTab('addresses',this)"><span class="icon">📍</span> Saved Addresses</button>
+        <button class="profile-nav-link" onclick="showProfileTab('orders-tab',this)"><span class="icon">📦</span> My Orders</button>
+        <button class="profile-nav-link" onclick="showProfileTab('tickets-tab',this);loadMyTickets()"><span class="icon">🎫</span> My Support Tickets</button>
+        <button class="profile-nav-link" onclick="showProfileTab('edit-profile',this)"><span class="icon">✏️</span> Edit Profile</button>
+        <button class="profile-nav-link" onclick="Auth.logout()" style="color:#ef4444"><span class="icon">🚪</span> Logout</button>
+      </div>
+    </div>
+
+    <div>
+      <!-- ADDRESSES TAB -->
+      <div id="tab-addresses" class="tab-content active">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <h2 style="font-family:'Playfair Display',serif;font-size:22px;color:var(--text-dark)">📍 Saved Addresses</h2>
+          <button class="btn-primary" style="font-size:13px;padding:10px 18px" onclick="openAddAddress()">+ Add New</button>
+        </div>
+        <div id="addresses-list">
+          ${renderAddresses(addresses)}
+        </div>
+      </div>
+
+      <!-- SUPPORT TICKETS TAB -->
+      <div id="tab-tickets-tab" class="tab-content">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:12px">
+          <h2 style="font-family:'Playfair Display',serif;font-size:22px;color:var(--text-dark);margin:0">🎫 My Support Tickets</h2>
+        </div>
+        <p style="font-size:12px;color:var(--text-light);margin-bottom:20px">📌 This is your ticket history. To raise a new request or reply to an existing one, use the chat button in the bottom-right corner.</p>
+        <div id="my-tickets-list">
+          <div style="text-align:center;padding:40px;color:var(--text-light)">Loading tickets...</div>
+        </div>
+      </div>
+
+      <!-- ORDERS TAB -->
+      <div id="tab-orders-tab" class="tab-content">
+        <h2 style="font-family:'Playfair Display',serif;font-size:22px;color:var(--text-dark);margin-bottom:20px">📦 Order History</h2>
+        ${orders.length ? orders.map(o => `
+          <div class="order-card" style="margin-bottom:16px">
+            <div class="order-card-header">
+              <div><div class="order-id">#MK-${String(o.id).padStart(5,'0')}</div><div class="order-date">📅 ${new Date(o.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</div></div>
+              <span style="background:${getBadgeBg(o.status)};color:${getBadgeColor(o.status)};padding:6px 14px;border-radius:20px;font-size:12px;font-weight:800">${getStatusLabel(o.status)}</span>
+            </div>
+            <div class="order-card-body" style="padding:16px 24px">
+              <div style="font-size:13px;color:var(--text-mid);font-weight:600">${o.items.map(i=>i.name+' ×'+i.quantity).join(', ')}</div>
+              <div style="display:flex;justify-content:space-between;margin-top:12px;align-items:center">
+                <div style="font-weight:800;font-size:17px;color:var(--red)">₹${o.total_amount}</div>
+                <div style="display:flex;gap:8px">
+                  <button class="btn-reorder" onclick='reorderItems(${JSON.stringify(o.items)})'>🔄 Reorder</button>
+                  <a href="/track?id=${o.id}" style="background:white;color:var(--red);border:2px solid var(--red);padding:7px 14px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:700">Track →</a>
+                </div>
+              </div>
+            </div>
+          </div>`).join('')
+          : '<div style="text-align:center;padding:40px;color:var(--text-light)"><div style="font-size:60px;margin-bottom:16px">📦</div><p style="font-weight:700">No orders yet. Start shopping!</p><a href="/shop" class="btn-primary" style="display:inline-block;margin-top:16px;text-decoration:none">Shop Now →</a></div>'}
+      </div>
+
+      <!-- EDIT PROFILE TAB -->
+      <div id="tab-edit-profile" class="tab-content">
+        <div class="profile-card">
+          <h3>✏️ Edit Profile</h3>
+          <div class="form-group"><label>Full Name</label><input id="edit-name" value="${user.name||''}" placeholder="Your name"/></div>
+          <div class="form-group"><label>Email Address</label><input type="email" id="edit-email" value="${user.email||''}" placeholder="your@email.com"/></div>
+          <div class="form-group"><label>Phone Number</label><input id="edit-phone" value="${user.phone||''}" placeholder="+91 XXXXX XXXXX"/></div>
+          <button class="btn-primary" onclick="updateProfile()">💾 Save Changes</button>
+        </div>
+        <div class="profile-card" style="margin-top:20px">
+          <h3>🔐 Change Password</h3>
+          <div class="form-group"><label>New Password</label><input type="password" id="new-pass" placeholder="Min 6 characters"/></div>
+          <div class="form-group"><label>Confirm Password</label><input type="password" id="conf-pass" placeholder="Repeat password"/></div>
+          <button class="btn-primary" onclick="changePassword()">🔐 Update Password</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderAddresses(addresses) {
+  if (!addresses.length) return `<div style="text-align:center;padding:40px;color:var(--text-light)"><div style="font-size:60px;margin-bottom:16px">📍</div><p style="font-weight:700">No saved addresses yet.</p><button class="btn-primary" style="margin-top:16px" onclick="openAddAddress()">+ Add Address</button></div>`;
+  return addresses.map(a => `
+    <div class="address-card ${a.is_default?'default':''}">
+      ${a.is_default ? '<div class="default-badge">⭐ Default</div>' : ''}
+      <div class="address-label">${a.label||'Home'}</div>
+      <div class="address-text">${a.address}</div>
+      ${a.phone ? `<div class="address-phone">📞 ${a.phone}</div>` : ''}
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button onclick="editAddress(${JSON.stringify(a).replace(/"/g,'&quot;')})" style="background:white;border:1.5px solid var(--red);color:var(--red);padding:5px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;font-family:Nunito,sans-serif">✏️ Edit</button>
+        ${!a.is_default ? `<button onclick="setDefaultAddress(${a.id})" style="background:white;border:1.5px solid var(--gold);color:var(--gold-dark);padding:5px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;font-family:Nunito,sans-serif">⭐ Set Default</button>` : ''}
+        <button onclick="deleteAddress(${a.id})" style="background:white;border:1.5px solid #ef4444;color:#ef4444;padding:5px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;font-family:Nunito,sans-serif">🗑️ Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+function showProfileTab(name, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.profile-nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('tab-'+name)?.classList.add('active');
+  el?.classList.add('active');
+}
+
+function getBadgeBg(s) { return {pending:'#FFF3CD',confirmed:'#D1ECF1',preparing:'#FFE5B4',out_for_delivery:'#D4EDDA',delivered:'#C3E6CB',cancelled:'#F8D7DA'}[s]||'#f5f5f5'; }
+function getBadgeColor(s) { return {pending:'#856404',confirmed:'#0C5460',preparing:'#8B5E3C',out_for_delivery:'#155724',delivered:'#155724',cancelled:'#721C24'}[s]||'#333'; }
+function getStatusLabel(s) { return {pending:'⏳ Pending',confirmed:'✅ Confirmed',preparing:'👨‍🍳 Preparing',out_for_delivery:'🚚 Out for Delivery',delivered:'🎉 Delivered',cancelled:'❌ Cancelled'}[s]||s; }
+
+function openAddAddress() {
+  document.getElementById('addr-id').value='';
+  document.getElementById('addr-label').value='🏠 Home';
+  document.getElementById('addr-address').value='';
+  document.getElementById('addr-phone').value='';
+  document.getElementById('addr-default').checked=false;
+  document.getElementById('addr-modal-title').textContent='Add New Address';
+  openModal('addr-modal');
+}
+
+function editAddress(a) {
+  document.getElementById('addr-id').value=a.id;
+  document.getElementById('addr-label').value=a.label||'🏠 Home';
+  document.getElementById('addr-address').value=a.address||'';
+  document.getElementById('addr-phone').value=a.phone||'';
+  document.getElementById('addr-default').checked=!!a.is_default;
+  document.getElementById('addr-modal-title').textContent='Edit Address';
+  openModal('addr-modal');
+}
+
+async function saveAddress() {
+  const id = document.getElementById('addr-id').value;
+  const body = { label:document.getElementById('addr-label').value, address:document.getElementById('addr-address').value, phone:document.getElementById('addr-phone').value, is_default:document.getElementById('addr-default').checked };
+  if (!body.address) { showToast('⚠️ Address required'); return; }
+  const data = id ? await api('/addresses/'+id,'PUT',body) : await api('/addresses','POST',body);
+  if (data.success) { showToast('✅ Address saved!'); closeModal('addr-modal'); loadProfile(); }
+  else showToast('❌ '+(data.error||'Error'));
+}
+
+async function deleteAddress(id) {
+  if (!confirm('Delete this address?')) return;
+  await api('/addresses/'+id,'DELETE');
+  showToast('✅ Address deleted'); loadProfile();
+}
+
+async function setDefaultAddress(id) {
+  await api('/addresses/'+id+'/default','PUT',{});
+  showToast('✅ Default address updated!'); loadProfile();
+}
+
+async function updateProfile() {
+  const data = await api('/users/profile','PUT',{name:document.getElementById('edit-name').value,phone:document.getElementById('edit-phone').value,address:''});
+  if (data.success) { showToast('✅ Profile updated!'); const u=Auth.getUser(); Auth.setAuth(Auth.getToken(),{...u,name:document.getElementById('edit-name').value}); renderNavAuth(); }
+  else showToast('❌ '+(data.error||'Error'));
+}
+
+async function changePassword() {
+  const np=document.getElementById('new-pass').value;
+  const cp=document.getElementById('conf-pass').value;
+  if (!np||np.length<6){showToast('⚠️ Min 6 characters');return;}
+  if (np!==cp){showToast('⚠️ Passwords do not match');return;}
+  showToast('✅ Password feature coming soon!');
+}
+
+function reorderItems(items) { items.forEach(i=>Cart.add({id:i.product_id,name:i.name,price:i.price,weight:i.weight||''})); showToast('🛒 Items added!'); setTimeout(()=>window.location.href='/cart',1500); }
+
+async function loadMyTickets() {
+  const container = document.getElementById('my-tickets-list');
+  if (!container) return;
+  container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-light)">Loading tickets...</div>';
+  const tickets = await api('/admin/tickets/my');
+  if (!tickets || !tickets.length) {
+    container.innerHTML = `
+      <div style="text-align:center;padding:48px 20px;background:#faf8f5;border-radius:16px;border:1.5px dashed #e0d8d0">
+        <div style="font-size:48px;margin-bottom:12px">🎫</div>
+        <div style="font-size:16px;font-weight:700;color:var(--text-dark);margin-bottom:8px">No support tickets yet</div>
+        <div style="font-size:13px;color:var(--text-light);margin-bottom:20px">Need help with an order? Click "Need Help?" on your orders page.</div>
+        <a href="/orders" style="background:var(--red);color:white;padding:10px 24px;border-radius:30px;text-decoration:none;font-size:13px;font-weight:700">Go to My Orders →</a>
+      </div>`;
+    return;
+  }
+
+  const STATUS_COLOR = { open:'#dc2626', in_progress:'#d97706', resolved:'#16a34a', closed:'#6b7280' };
+  const STATUS_BG    = { open:'#fff0f0', in_progress:'#fffbeb', resolved:'#f0fdf4', closed:'#f9fafb' };
+  const STATUS_LABEL = { open:'🔴 Open', in_progress:'🟡 In Progress', resolved:'🟢 Resolved', closed:'⚫ Closed' };
+
+  container.innerHTML = tickets.map(t => {
+    // Build conversation thread from messages JSON
+    let msgs = [];
+    try { msgs = JSON.parse(t.messages || '[]'); } catch(e) {}
+    // Fallback: if no messages thread, build from message + reply fields
+    if (!msgs.length) {
+      if (t.message) msgs.push({ from:'customer', text:t.message, time:t.created_at });
+      if (t.reply) msgs.push({ from:'admin', text:t.reply, time:t.updated_at });
+    }
+    const threadHTML = msgs.map(m => m.from === 'customer' ? `
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+        <div style="max-width:80%;background:#fff5f5;border:1.5px solid #fca5a5;border-radius:14px 14px 4px 14px;padding:10px 14px">
+          <div style="font-size:10px;font-weight:700;color:#dc2626;margin-bottom:4px">YOU · ${new Date(m.time).toLocaleDateString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+          <div style="font-size:13px;color:#1a1512;line-height:1.6">${m.text}</div>
+        </div>
+      </div>` : `
+      <div style="display:flex;justify-content:flex-start;margin-bottom:10px;gap:8px">
+        <div style="width:28px;height:28px;background:#16a34a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px">🪔</div>
+        <div style="max-width:80%;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #86efac;border-radius:14px 14px 14px 4px;padding:10px 14px">
+          <div style="font-size:10px;font-weight:700;color:#16a34a;margin-bottom:4px">MITHAIKRISHNA · ${new Date(m.time).toLocaleDateString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+          <div style="font-size:13px;color:#1a1512;line-height:1.6">${m.text}</div>
+        </div>
+      </div>`).join('');
+
+    return `
+    <div style="background:white;border-radius:16px;border:1.5px solid #e0d8d0;margin-bottom:20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.06)">
+
+      <!-- Ticket Header -->
+      <div style="padding:14px 18px;background:linear-gradient(135deg,#1a1512,#2a2018);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:rgba(212,168,67,0.7);margin-bottom:3px">Ticket #${t.id} · ${new Date(t.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div>
+          <div style="font-size:14px;font-weight:800;color:white">${t.subject || 'Support Request'}</div>
+        </div>
+        <span style="background:${STATUS_BG[t.status]||'#f5f5f5'};color:${STATUS_COLOR[t.status]||'#333'};padding:5px 12px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap">${STATUS_LABEL[t.status]||(t.status||'open').toUpperCase()}</span>
+      </div>
+
+      <!-- Conversation Thread -->
+      <div style="padding:16px 18px;background:#f9f7f4;min-height:80px">
+        ${threadHTML || '<div style="text-align:center;color:#9a8470;font-size:13px;padding:20px">No messages yet</div>'}
+        ${!msgs.some(m=>m.from==='admin') ? '<div style="display:flex;align-items:center;gap:8px;padding:8px 0"><span style="font-size:16px">⏳</span><span style="font-size:12px;font-weight:600;color:#92400e">Waiting for our team to reply. We respond within 24 hours.</span></div>' : ''}
+      </div>
+
+      <!-- Status Note (read-only — replies happen via chatbot) -->
+      ${(t.status === 'open' || t.status === 'in_progress') 
+        ? '<div style="padding:14px 18px;background:#fffbf0;text-align:center;font-size:12px;color:#92400e;font-weight:600;border-top:1px solid #f0e8e0">⏳ Waiting for our team. To follow up, use the chat button in the corner.</div>'
+        : t.status === 'resolved' 
+          ? '<div style="padding:14px 18px;background:#f0fdf4;text-align:center;font-size:13px;color:#16a34a;font-weight:700;border-top:1px solid #86efac">✅ This ticket is resolved.</div>'
+          : '<div style="padding:14px 18px;background:#f9fafb;text-align:center;font-size:13px;color:#6b7280;font-weight:600;border-top:1px solid #e0d8d0">⚫ This ticket is closed.</div>'
+      }
+
+      <!-- Footer -->
+      <div style="padding:10px 18px;border-top:1px solid #f0e8e0;display:flex;align-items:center;gap:12px;background:#faf8f5">
+        <a href="/orders" style="font-size:12px;font-weight:700;color:var(--red);text-decoration:none">📦 View Orders</a>
+      </div>
+    </div>`; }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!Auth.isLoggedIn()) window.location.href='/';
+  else loadProfile();
+});
+</script>
+</body>
+</html>

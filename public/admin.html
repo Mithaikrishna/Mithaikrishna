@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Admin Panel – MithaiKrishna</title>
+  <link rel="stylesheet" href="/css/admin.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="admin-layout">
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="admin-sidebar">
+  <div class="sidebar-logo">
+    <img src="/images/logo.png" onerror="this.style.display='none'" alt="logo"/>
+    <div class="sidebar-logo-text">
+      <h2>MithaiKrishna</h2>
+      <p>Admin Panel</p>
+    </div>
+  </div>
+
+  <div class="sidebar-section-label">Overview</div>
+  <button class="sidebar-link active" onclick="nav('dashboard',this)"><span class="icon">📊</span> Dashboard</button>
+  <button class="sidebar-link" onclick="nav('analytics',this)"><span class="icon">📈</span> Analytics</button>
+  <button class="sidebar-link" onclick="nav('reports',this)"><span class="icon">📋</span> Reports</button>
+
+  <div class="sidebar-section-label">Catalogue</div>
+  <button class="sidebar-link" onclick="nav('products',this)"><span class="icon">🍬</span> Products</button>
+  <button class="sidebar-link" onclick="nav('categories',this)"><span class="icon">🏷️</span> Categories</button>
+  <button class="sidebar-link" onclick="nav('variants',this)"><span class="icon">⚖️</span> Weight Variants</button>
+  <button class="sidebar-link" onclick="nav('stock',this)"><span class="icon">📦</span> Stock Alerts</button>
+
+  <div class="sidebar-section-label">Orders</div>
+  <button class="sidebar-link" onclick="nav('orders',this)"><span class="icon">🛒</span> Orders <span class="badge" id="pending-badge">0</span></button>
+  <button class="sidebar-link" onclick="nav('refunds',this)"><span class="icon">↩️</span> Refunds</button>
+
+  <div class="sidebar-section-label">Customers</div>
+  <button class="sidebar-link" onclick="nav('customers',this)"><span class="icon">👥</span> All Customers</button>
+  <button class="sidebar-link" onclick="nav('cdata',this)"><span class="icon">📋</span> Marketing Data</button>
+  <button class="sidebar-link" onclick="nav('tickets',this)"><span class="icon">🎫</span> Support Tickets</button>
+
+  <div class="sidebar-section-label">Marketing</div>
+  <button class="sidebar-link" onclick="nav('coupons',this)"><span class="icon">🎟️</span> Coupons</button>
+  <button class="sidebar-link" onclick="nav('site_settings',this)"><span class="icon">⚙️</span> Site Settings</button>
+  <button class="sidebar-link" onclick="nav('banners',this)"><span class="icon">🖼️</span> Banners</button>
+
+  <div class="sidebar-section-label">Logistics</div>
+  <button class="sidebar-link" onclick="nav('shipping',this)"><span class="icon">🚚</span> Shipping</button>
+  <button class="sidebar-link" onclick="nav('zones',this)"><span class="icon">📍</span> Delivery Zones</button>
+
+  <div class="sidebar-section-label">Content</div>
+  <button class="sidebar-link" onclick="nav('faqs',this)"><span class="icon">❓</span> FAQs</button>
+  <button class="sidebar-link" onclick="nav('messages',this)"><span class="icon">💬</span> Messages</button>
+
+  <div class="sidebar-section-label">Settings</div>
+  <button class="sidebar-link" onclick="nav('staff',this)"><span class="icon">👤</span> Staff & Roles</button>
+  <button class="sidebar-link" onclick="nav('payment',this)"><span class="icon">💳</span> Payment</button>
+  <a href="/admin/bulk" class="sidebar-link"><span class="icon">⚡</span> Bulk Tools</a>
+
+  <div class="sidebar-section-label">Exports</div>
+  <button class="sidebar-link" onclick="doExport('orders')"><span class="icon">📥</span> Export Orders</button>
+  <button class="sidebar-link" onclick="doExport('products')"><span class="icon">📥</span> Export Products</button>
+  <button class="sidebar-link" onclick="doExportCustomers()"><span class="icon">📥</span> Export Customers</button>
+
+  <div class="sidebar-section-label">System</div>
+  <button class="sidebar-link" onclick="nav('backups',this)"><span class="icon">💾</span> Backups</button>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sb-avatar">A</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name" id="sb-name">Admin</div>
+        <div class="sidebar-user-role">Administrator</div>
+      </div>
+    </div>
+    <button class="sidebar-logout" onclick="adminLogout()">🚪 Logout</button>
+    <div style="margin-top:10px;text-align:center"><a href="/" target="_blank" style="font-size:11px;color:var(--gold);text-decoration:none;font-weight:600">← View Website</a></div>
+  </div>
+</aside>
+<div class="admin-sidebar-overlay" id="admin-sidebar-overlay" onclick="toggleAdminSidebar()"></div>
+
+<!-- ══ MAIN ══ -->
+<div class="admin-main">
+
+  <!-- TOP BAR -->
+  <div class="admin-topbar">
+    <button class="admin-hamburger" id="admin-hamburger" onclick="toggleAdminSidebar()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-right">
+      <button class="topbar-btn" onclick="toggleNotif()">
+        🔔<span class="topbar-notif-dot" id="notif-dot"></span>
+      </button>
+      <a href="/" target="_blank" style="text-decoration:none">
+        <button class="btn btn-outline btn-sm">🌐 View Site</button>
+      </a>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION PANEL -->
+  <div class="notif-panel" id="notif-panel">
+    <div class="notif-header">
+      <span class="notif-title">🔔 Notifications</span>
+      <button onclick="clearNotifs()" style="background:none;border:none;font-size:11px;color:var(--red);cursor:pointer;font-weight:700">Clear all</button>
+    </div>
+    <div id="notif-list"><div class="empty-state" style="padding:24px"><span class="empty-icon" style="font-size:28px">🔔</span><div class="empty-text">No notifications</div></div></div>
+  </div>
+
+  <div class="admin-page">
+
+  <!-- ══ 1. DASHBOARD ══ -->
+  <div id="sec-dashboard" class="admin-section active">
+    <div class="page-hd">
+      <div class="page-hd-left"><h1>Dashboard</h1><p>Welcome back! Here's your business overview</p></div>
+    </div>
+    <div id="low-stock-alert"></div>
+    <div class="stats-row">
+      <div class="stat-box"><span class="stat-icon">🛒</span><div class="stat-num" id="s-orders">—</div><div class="stat-label">Total Orders</div></div>
+      <div class="stat-box green"><span class="stat-icon">💰</span><div class="stat-num" id="s-revenue">—</div><div class="stat-label">Total Revenue</div></div>
+      <div class="stat-box blue"><span class="stat-icon">👥</span><div class="stat-num" id="s-customers">—</div><div class="stat-label">Customers</div></div>
+      <div class="stat-box gold"><span class="stat-icon">⏳</span><div class="stat-num" id="s-pending">—</div><div class="stat-label">Pending Orders</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">Recent Orders</div><div class="card-subtitle">Latest 5 orders</div></div><button class="btn btn-sm btn-outline" onclick="goToOrdersPage()">View All Orders →</button></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Customer</th><th>Items</th><th>Amount</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="dash-orders"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ══ 2. ANALYTICS ══ -->
+  <div id="sec-analytics" class="admin-section">
+    <div class="page-hd"><div class="page-hd-left"><h1>Analytics</h1><p>Revenue trends and performance</p></div></div>
+    <div class="rev-cards">
+      <div class="rev-card"><div class="rev-num" id="r-today">₹0</div><div class="rev-label">Today</div></div>
+      <div class="rev-card"><div class="rev-num" id="r-week">₹0</div><div class="rev-label">This Week</div></div>
+      <div class="rev-card"><div class="rev-num" id="r-month">₹0</div><div class="rev-label">This Month</div></div>
+      <div class="rev-card"><div class="rev-num" id="r-total">₹0</div><div class="rev-label">All Time</div></div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card"><h3>📅 Daily Revenue (30 Days)</h3><canvas id="revenueChart" height="110"></canvas></div>
+      <div class="chart-card"><h3>🍬 By Category</h3><canvas id="categoryChart" height="200"></canvas></div>
+    </div>
+    <div class="card"><div class="card-header"><div class="card-title">⭐ Top Selling Products</div></div><div class="card-body" id="top-prods"></div></div>
+  </div>
+
+  <!-- ══ 3. REPORTS ══ -->
+  <div id="sec-reports" class="admin-section">
+    <div class="page-hd">
+      <div class="page-hd-left"><h1>Reports</h1><p>Sales performance and business insights</p></div>
+      <div class="page-hd-actions">
+        <button class="btn btn-outline" onclick="exportReportCSV()">⬇️ Export CSV</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📅 Date Range</div></div>
+      <div class="card-body">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+          <button class="btn btn-sm btn-outline" onclick="setReportPreset('today')">Today</button>
+          <button class="btn btn-sm btn-outline" onclick="setReportPreset('7d')">Last 7 Days</button>
+          <button class="btn btn-sm btn-outline" onclick="setReportPreset('30d')">Last 30 Days</button>
+          <button class="btn btn-sm btn-outline" onclick="setReportPreset('month')">This Month</button>
+          <button class="btn btn-sm btn-outline" onclick="setReportPreset('lastmonth')">Last Month</button>
+          <button class="btn btn-sm btn-outline" onclick="setReportPreset('year')">This Year</button>
+        </div>
+        <div class="form-row-3" style="align-items:end;margin-bottom:0">
+          <div class="form-group" style="margin:0"><label class="form-label">From Date</label><input type="date" id="rep-from" class="form-input"/></div>
+          <div class="form-group" style="margin:0"><label class="form-label">To Date</label><input type="date" id="rep-to" class="form-input"/></div>
+          <button class="btn btn-primary" onclick="loadReport()">Generate Report</button>
+        </div>
+      </div>
+    </div>
+    <div id="report-out" style="display:none">
+      <div class="stats-row" id="rep-stats"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" class="rep-grid-2col">
+        <div class="card"><div class="card-header"><div class="card-title">🏆 Top Products</div></div><div class="tbl-wrap"><table class="tbl" id="rep-prods-tbl"><thead><tr><th>Product</th><th>Units Sold</th><th>Revenue</th></tr></thead><tbody id="rep-prods"></tbody></table></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">📁 Revenue by Category</div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Category</th><th>Units Sold</th><th>Revenue</th></tr></thead><tbody id="rep-cats"></tbody></table></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" class="rep-grid-2col">
+        <div class="card"><div class="card-header"><div class="card-title">💳 Revenue by Payment Method</div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Method</th><th>Orders</th><th>Revenue</th></tr></thead><tbody id="rep-pay"></tbody></table></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">📅 Daily Breakdown</div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Orders</th><th>Revenue</th></tr></thead><tbody id="rep-daily"></tbody></table></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 4. PRODUCTS ══ -->
+  <div id="sec-products" class="admin-section">
+    <div class="page-hd">
+      <div class="page-hd-left"><h1>Products</h1><p>Manage your product catalogue</p></div>
+      <div class="page-hd-actions">
+        <a href="/admin/bulk" class="btn btn-outline">⚡ Bulk Tools</a>
+        <button class="btn btn-primary" onclick="clearProductForm();document.getElementById('prod-form-card').scrollIntoView()">+ Add Product</button>
+      </div>
+    </div>
+    <!-- Product Form -->
+    <div class="card" id="prod-form-card">
+      <div class="card-header"><div class="card-title" id="prod-form-title">Add New Product</div></div>
+      <div class="card-body">
+        <input type="hidden" id="p-id"/>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label">Product Name *</label><input class="form-input" id="p-name" placeholder="e.g. Kaju Katli"/></div>
+          <div class="form-group"><label class="form-label">Base Price (₹) *</label><input class="form-input" id="p-price" type="number" placeholder="700"/></div>
+          <div class="form-group"><label class="form-label">Default Weight</label><input class="form-input" id="p-weight" placeholder="250g"/></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label">Category</label><select class="form-select" id="p-cat"><option value="">Select...</option></select></div>
+          <div class="form-group"><label class="form-label">Type</label><select class="form-select" id="p-type"><option value="sweet">🍬 Sweet</option><option value="namkeen">🥨 Namkeen</option></select></div>
+          <div class="form-group"><label class="form-label">Stock</label><input class="form-input" id="p-stock" type="number" placeholder="100"/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="p-desc" placeholder="Describe the product..."></textarea></div>
+        <div class="form-group">
+          <label class="form-label">Product Photo</label>
+          <div id="p-img-preview" style="display:none;margin-bottom:10px">
+            <img id="p-img-preview-img" style="width:140px;height:140px;object-fit:cover;border-radius:10px;border:1.5px solid var(--border)"/>
+            <button class="btn btn-sm btn-outline" style="margin-top:6px;display:block" onclick="removeProdPhoto()">✕ Remove photo</button>
+          </div>
+          <input type="file" id="p-img-file" accept="image/*" style="display:none" onchange="uploadProdPhoto(this.files[0])"/>
+          <button class="btn btn-outline" id="p-img-btn" onclick="document.getElementById('p-img-file').click()">📤 Upload Photo</button>
+          <input class="form-input" id="p-img-url" placeholder="...or paste an image URL directly" style="margin-top:10px"/>
+        </div>
+        <div style="display:flex;align-items:center;gap:24px;margin-bottom:20px">
+          <label class="form-check"><input type="checkbox" id="p-featured"/> ⭐ Featured</label>
+          <label class="form-check"><input type="checkbox" id="p-avail" checked/> ✅ Available</label>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-primary" onclick="saveProduct()">💾 Save Product</button>
+          <button class="btn btn-outline" onclick="clearProductForm()">Clear</button>
+        </div>
+      </div>
+    </div>
+    <!-- Products Table -->
+    <div class="card">
+      <div class="card-header" style="flex-wrap:wrap;gap:10px">
+        <div><div class="card-title">All Products</div><div class="card-subtitle" id="prod-count">Loading...</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select class="form-input" id="prod-cat-filter" style="width:180px" onchange="filterProducts()">
+            <option value="">📂 All Categories</option>
+          </select>
+          <select class="form-input" id="prod-type-filter" style="width:140px" onchange="filterProducts()">
+            <option value="">All Types</option>
+            <option value="sweet">🍬 Sweets</option>
+            <option value="namkeen">🌶️ Khara/Snaks</option>
+          </select>
+          <select class="form-input" id="prod-status-filter" style="width:130px" onchange="filterProducts()">
+            <option value="">All Status</option>
+            <option value="active">✅ Active</option>
+            <option value="hidden">🚫 Hidden</option>
+          </select>
+          <input class="form-input" id="prod-search" placeholder="🔍 Search..." style="width:160px" oninput="filterProducts()"/>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead><tbody id="prod-body"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ══ 5. CATEGORIES ══ -->
+  <div id="sec-categories" class="admin-section">
+    <div class="page-hd"><div class="page-hd-left"><h1>Categories</h1><p>Manage product categories</p></div></div>
+    <div class="card">
+      <div class="card-header"><div class="card-title" id="cat-form-title">Add Category</div></div>
+      <div class="card-body">
+        <input type="hidden" id="cat-id"/>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label">Name *</label><input class="form-input" id="cat-name" placeholder="e.g. Kaju Sweets"/></div>
+          <div class="form-group"><label class="form-label">Emoji</label><input class="form-input" id="cat-emoji" placeholder="🍬" value="🍬"/></div>
+          <div class="form-group"><label class="form-label">Description</label><input class="form-input" id="cat-desc" placeholder="Brief description"/></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+          ${['🍬','🟡','🟤','🟠','⭐','🎉','🥥','🍫','💎','🥕','🥨','🌀','🫓','🎁','🧆'].map(e=>`<span onclick="document.getElementById('cat-emoji').value='${e}'" style="font-size:22px;cursor:pointer;padding:4px 6px;border-radius:6px;border:1.5px solid var(--border);transition:all 0.2s" onmouseover="this.style.borderColor='var(--red)'" onmouseout="this.style.borderColor='var(--border)'">${e}</span>`).join('')}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category Photo (optional — replaces the emoji icon with a real image)</label>
+          <input type="hidden" id="cat-photo"/>
+          <div id="cat-photo-preview" style="display:none;margin-bottom:10px">
+            <img id="cat-photo-preview-img" style="width:140px;height:140px;object-fit:cover;border-radius:10px;border:1.5px solid var(--border)"/>
+            <button class="btn btn-sm btn-outline" style="margin-top:6px;display:block" onclick="removeCatPhoto()">✕ Remove photo</button>
+          </div>
+          <input type="file" id="cat-photo-file" accept="image/*" style="display:none" onchange="uploadCatPhoto(this.files[0])"/>
+          <button class="btn btn-outline" id="cat-photo-btn" onclick="document.getElementById('cat-photo-file').click()">📤 Upload Category Photo</button>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-primary" onclick="saveCategory()">💾 Save</button>
+          <button class="btn btn-outline" onclick="clearCatForm()">Clear</button>
+        </div>
+      </div>
+    </div>
+    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Icon</th><th>Name</th><th>Description</th><th>Products</th><th>Actions</th></tr></thead><tbody id="cat-body"></tbody></table></div></div>
+  </div>
+
+  <!-- ══ 6. VARIANTS ══ -->
+  <div id="sec-variants" class="admin-section">
+    <div class="page-hd"><div class="page-hd-left"><h1>Weight Variants</h1><p>Manage 250g / 500g / 1kg pricing</p></div></div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Add Variant</div></div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:12px;align-items:end">
+          <div class="form-group" style="margin:0"><label class="form-label">Product</label><select class="form-select" id="v-prod"></select></div>
+          <div class="form-group" style="margin:0"><label class="form-label">Weight</label>
+            <select class="form-select" id="v-wt" onchange="document.getElementById('v-custom').style.display=this.value==='custom'?'block':'none'">
+              <option value="250g">250g</option><option value="500g" selected>500g</option><option value="1kg">1kg</option><option value="2kg">2kg</option><option value="custom">Custom</option>
+            </select>
+            <input class="form-input" id="v-custom" placeholder="e.g. 750g" style="display:none;margin-top:6px"/>
+          </div>
+          <div class="form-group" style="margin:0"><label class="form-label">Price (₹)</label><input class="form-input" id="v-price" type="number" placeholder="299"/></div>
+          <div class="form-group" style="margin:0"><label class="form-label">Stock</label><input class="form-input" id="v-stock" type="number" placeholder="100"/></div>
+          <button class="btn btn-primary" onclick="addVariant()">+ Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">All Variants</div>
+        <select class="form-select" id="v-filter" style="width:240px" onchange="renderVariants()"><option value="">All Products</option></select>
+      </div>
+      <div id="var-body" style="padding:16px"></div>
+    </div>
+  </div>
+
+  <!-- ══ 7. STOCK ══ -->
+  <div id="sec-stock" class="admin-section">
+    <div class="page-hd">
+      <div class="page-hd-left"><h1>Stock Alerts</h1><p>Monitor low inventory</p></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <label class="form-label" style="margin:0">Alert below:</label>
+        <input type="number" id="stock-thresh" value="20" class="form-input" style="width:70px" onchange="loadStock()"/>
+        <span class="text-muted">units</span>
+      </div>
+    </div>
+    <div id="stock-alert-box"></div>
+    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Product</th><th>Category</th><th>Type</th><th>Price</th><th>Stock</th><th>Alert</th><th>Update</th></tr></thead><tbody id="stock-body"></tbody></table></div></div>
+  </div>
+
+  <!-- ══ 8. ORDERS ══ -->
+  <div id="sec-orders" class="admin-section">
+    <div class="page-hd">
+      <div class="page-hd-left"><h1>Orders</h1><p>Manage all customer orders</p></div>
+      <button class="btn btn-outline" onclick="doExport('orders')">📥 Export Excel</button>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="filterOrders('all',this)">All</button>
+      <button class="tab-btn" onclick="filterOrders('pending',this)">⏳ Pending</button>
+      <button class="tab-btn" onclick="filterOrders('confirmed',this)">✅ Confirmed</button>
+      <button class="tab-btn" onclick="filterOrders('preparing',this)">👨‍🍳 Preparing</button>
+      <button class="tab-btn" onclick="filterOrders('out_for_delivery',this)">🚚 Out for Delivery</button>
+      <button class="tab-btn" onclick="filterOrders('delivered',this)">🎉 Delivered</button>
+      <button class="tab-btn" onclick="filterOrders('cancelled',this)">❌ Cancelled</button>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
+      <input class="form-input" id="ord-search" placeholder="🔍 Search by customer name or phone" style="flex:1;min-width:220px" oninput="renderOrders()"/>
+      <select class="form-select" id="ord-daterange" style="width:auto" onchange="renderOrders()">
+        <option value="all">All Time</option>
+        <option value="today">Today</option>
+        <option value="7d">Last 7 Days</option>
+        <option value="month">This Month</option>
+      </select>
+    </div>
+    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Customer</th><th>Items</th><th>Amount</th><th>Payment</th><th>Date</th><th>Status</th><th>Update</th><th>Actions</th></tr></thead><tbody id="orders-body"></tbody></table></div></div>
+  </div>
+
+  <!-- ══ 9. REFUNDS ══ -->
+  <div id="sec-refunds" class="admin-section">
+    <div class="page-hd"><div class="page-hd-left"><h1>Refunds</h1><p>Process and track refund requests</p></div></div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Create Refund</div></div>
+      <div class="card-body">
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label">Order ID *</label><input class="form-input" id="ref-order" placeholder="1"/></div>
+          <div class="form-group"><label class="form-label">Amount (₹) *</label><input class="form-input" id="ref-amt" type="number" placeholder="299"/></div>
+          <div class="form-group"><label class="form-label">Reason *</label><input class="form-input" id="ref-reason" placeholder="Damaged product..."/></div>
+        </div>
+        <button class="btn btn-primary" onclick="createRefund()">Create Refund</button>
+      </div>
+    </div>
+    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Order</th><th>Customer</th><th>Amount</th><th>Reason</th><th>Status</th><th>Date</th><th>Update</th></tr></thead><tbody id="ref-body"></tbody></table></div></div>
+  </div>
+
+  <!-- ══ 10. CUSTOMERS ══ -->
+  <div id="sec-customers" class="admin-section">
+    <div class="page-hd"><div class="page-hd-left"><h1>Customers</h1><p>All registered users</p></div></div>
+    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th><th>WhatsApp</th></tr></thead><tbody id="cust-body"></tbody></table></div></div>
+  </div>
+
+  
+  <!-- ══ SITE SETTINGS ══ -->
+  <div id="sec-site_settings" class="admin-section">
+
+    <!-- Header -->
+    <div style="background:linear-gradient(135deg,#1a0800,#8B1A1A);border-radius:20px;padding:28px 32px;margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+      <div>
+        <div style="font-size:11px;font-weight:800;color:rgba(212,168,67,0.8);letter-spacing:3px;text-transform:uppercase;margin-bottom:6px">⚙️ CONFIGURATION</div>
+        <h1 style="font-family:'Playfair Display',serif;font-size:28px;font-weight:800;color:white;margin:0;line-height:1.1">Site Settings</h1>
+        <p style="color:rgba(255,255,255,0.6);font-size:13px;margin:6px 0 0">Control what customers see on your website</p>
+      </div>
+      <button onclick="saveSettings()" style="background:linear-gradient(135deg,#D4A843,#B8860B);color:#1a0800;border:none;padding:14px 28px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;box-shadow:0 4px 16px rgba(212,168,67,0.3);transition:all 0.2s;white-space:nowrap" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+        💾 Save All Settings
+      </button>
+    </div>
+
+    <!-- ANNOUNCEMENT BAR -->
+    <div style="background:white;border-radius:20px;margin-bottom:20px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.06);border:1px solid #f0e8e0">
+      <!-- Section Header -->
+      <div style="background:linear-gradient(135deg,#8B1A1A,#6B1010);padding:20px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:48px;height:48px;background:rgba(255,255,255,0.15);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;backdrop-filter:blur(4px)">📢</div>
+          <div>
+            <h3 style="font-size:16px;font-weight:800;color:white;margin:0;letter-spacing:0.3px">Announcement Bar</h3>
+            <p style="font-size:12px;color:rgba(255,255,255,0.65);margin:3px 0 0">Top strip displayed across all pages</p>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.2);padding:8px 16px;border-radius:30px">
+          <span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.7)">OFF</span>
+          <div style="position:relative;width:52px;height:28px;flex-shrink:0" onclick="toggleCheck('announcement_enabled','announcement-toggle','announcement-thumb');togglePreview()">
+            <input type="checkbox" id="announcement_enabled" style="opacity:0;width:0;height:0;position:absolute;pointer-events:none"/>
+            <div id="announcement-toggle" style="position:absolute;inset:0;background:rgba(255,255,255,0.3);border-radius:20px;cursor:pointer;transition:0.3s">
+              <div id="announcement-thumb" style="position:absolute;height:22px;width:22px;left:3px;top:3px;background:white;border-radius:50%;transition:0.3s;box-shadow:0 2px 6px rgba(0,0,0,0.3)"></div>
+            </div>
+          </div>
+          <span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.7)">ON</span>
+        </div>
+      </div>
+      <!-- Section Body -->
+      <div style="padding:24px 28px">
+        <div style="margin-bottom:20px">
+          <label style="font-size:11px;font-weight:800;color:#8B1A1A;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:8px">Announcement Text</label>
+          <input id="announcement_text" class="form-input" placeholder="e.g. FREE SHIPPING ABOVE ₹2000/- IN PAN INDIA 🚚" oninput="updateAnnouncementPreview()" style="font-size:14px;padding:12px 16px"/>
+        </div>
+        <div style="margin-bottom:20px">
+          <label style="font-size:11px;font-weight:800;color:#8B1A1A;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:10px">Background Color</label>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <input type="color" id="announcement_bg" value="#1a1512" oninput="updateAnnouncementPreview()" style="width:42px;height:42px;border:2px solid #e8ddd0;border-radius:10px;cursor:pointer;padding:2px"/>
+            <input id="announcement_bg_hex" class="form-input" value="#1a1512" style="width:100px;font-size:13px" oninput="document.getElementById('announcement_bg').value=this.value;updateAnnouncementPreview()"/>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <div onclick="setBg('#1a1512')" style="width:36px;height:36px;background:#1a1512;border-radius:10px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2);transition:transform 0.15s" title="Dark Brown" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform=''"></div>
+              <div onclick="setBg('#8B1A1A')" style="width:36px;height:36px;background:#8B1A1A;border-radius:10px;cursor:pointer;box-shadow:0 2px 8px rgba(139,26,26,0.3);transition:transform 0.15s" title="Dark Red" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform=''"></div>
+              <div onclick="setBg('#000000')" style="width:36px;height:36px;background:#000;border-radius:10px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.3);transition:transform 0.15s" title="Black" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform=''"></div>
+              <div onclick="setBg('#D4A843')" style="width:36px;height:36px;background:#D4A843;border-radius:10px;cursor:pointer;box-shadow:0 2px 8px rgba(212,168,67,0.3);transition:transform 0.15s" title="Gold" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform=''"></div>
+              <div onclick="setBg('#16a34a')" style="width:36px;height:36px;background:#16a34a;border-radius:10px;cursor:pointer;box-shadow:0 2px 8px rgba(22,163,74,0.3);transition:transform 0.15s" title="Green" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform=''"></div>
+              <div onclick="setBg('#0ea5e9')" style="width:36px;height:36px;background:#0ea5e9;border-radius:10px;cursor:pointer;box-shadow:0 2px 8px rgba(14,165,233,0.3);transition:transform 0.15s" title="Blue" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform=''"></div>
+              <div onclick="setBg('#7c3aed')" style="width:36px;height:36px;background:#7c3aed;border-radius:10px;cursor:pointer;box-shadow:0 2px 8px rgba(124,58,237,0.3);transition:transform 0.15s" title="Purple" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform=''"></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:800;color:#8B1A1A;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:8px">Live Preview</label>
+          <div id="announcement-preview" style="background:#1a1512;color:white;text-align:center;padding:12px 20px;font-size:13px;font-weight:700;letter-spacing:1.5px;border-radius:12px;font-family:'DM Sans',sans-serif;transition:background 0.3s">
+            FREE SHIPPING ABOVE ₹2000/- IN PAN INDIA 🚚
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOMEPAGE POPUP -->
+    <div style="background:white;border-radius:20px;margin-bottom:20px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.06);border:1px solid #f0e8e0">
+      <div style="background:linear-gradient(135deg,#0284c7,#0369a1);padding:20px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:48px;height:48px;background:rgba(255,255,255,0.15);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px">🪟</div>
+          <div>
+            <h3 style="font-size:16px;font-weight:800;color:white;margin:0">Homepage Popup</h3>
+            <p style="font-size:12px;color:rgba(255,255,255,0.65);margin:3px 0 0">Shown once per session when customer visits</p>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.2);padding:8px 16px;border-radius:30px">
+          <span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.7)">OFF</span>
+          <div style="position:relative;width:52px;height:28px;flex-shrink:0" onclick="toggleCheck('popup_enabled','popup-toggle','popup-thumb')">
+            <input type="checkbox" id="popup_enabled" style="opacity:0;width:0;height:0;position:absolute;pointer-events:none"/>
+            <div id="popup-toggle" style="position:absolute;inset:0;background:rgba(255,255,255,0.3);border-radius:20px;cursor:pointer;transition:0.3s">
+              <div id="popup-thumb" style="position:absolute;height:22px;width:22px;left:3px;top:3px;background:white;border-radius:50%;transition:0.3s;box-shadow:0 2px 6px rgba(0,0,0,0.3)"></div>
+            </div>
+          </div>
+          <span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.7)">ON</span>
+        </div>
+      </div>
+      <div style="padding:24px 28px">
+        <div style="margin-bottom:20px">
+          <label style="font-size:11px;font-weight:800;color:#0284c7;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:8px">Popup Title</label>
+          <input id="popup_title" class="form-input" placeholder="Choose How You'd Like to Order" style="font-size:14px"/>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div style="background:linear-gradient(135deg,#fff8f5,#fff0e8);border-radius:16px;padding:20px;border:1.5px solid #fde8d8">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #fde8d8">
+              <span style="font-size:20px">📍</span>
+              <div>
+                <div style="font-size:12px;font-weight:800;color:#8B1A1A;text-transform:uppercase;letter-spacing:1px">Left Option</div>
+                <div style="font-size:11px;color:#9a8470">Local delivery option</div>
+              </div>
+            </div>
+            <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:700;color:#7a6550;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">Title</label><input id="popup_left_title" class="form-input" placeholder="Delivery in Vizag" style="font-size:13px"/></div>
+            <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:700;color:#7a6550;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">Description</label><textarea id="popup_left_desc" class="form-textarea" rows="2" placeholder="Get fresh sweets delivered..." style="font-size:13px"></textarea></div>
+            <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:700;color:#7a6550;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">Button Text</label><input id="popup_left_btn" class="form-input" placeholder="Order Now" style="font-size:13px"/></div>
+            <div><label style="font-size:11px;font-weight:700;color:#7a6550;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">Button Link</label><input id="popup_left_link" class="form-input" placeholder="/shop" style="font-size:13px"/></div>
+          </div>
+          <div style="background:linear-gradient(135deg,#f0f8ff,#e8f4ff);border-radius:16px;padding:20px;border:1.5px solid #bae6fd">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #bae6fd">
+              <span style="font-size:20px">🌍</span>
+              <div>
+                <div style="font-size:12px;font-weight:800;color:#0284c7;text-transform:uppercase;letter-spacing:1px">Right Option</div>
+                <div style="font-size:11px;color:#6b9ab8">Nationwide / global option</div>
+              </div>
+            </div>
+            <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:700;color:#5a8aaa;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">Title</label><input id="popup_right_title" class="form-input" placeholder="Worldwide Delivery" style="font-size:13px"/></div>
+            <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:700;color:#5a8aaa;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">Description</label><textarea id="popup_right_desc" class="form-textarea" rows="2" placeholder="Sending love across the world..." style="font-size:13px"></textarea></div>
+            <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:700;color:#5a8aaa;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">Button Text</label><input id="popup_right_btn" class="form-input" placeholder="Order Now" style="font-size:13px"/></div>
+            <div><label style="font-size:11px;font-weight:700;color:#5a8aaa;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">Button Link</label><input id="popup_right_link" class="form-input" placeholder="/shop" style="font-size:13px"/></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:0 10px 10px 0;padding:12px 16px;font-size:12px;font-weight:600;color:#0284c7">
+          💡 Popup shows once per browser session. Customers can dismiss it with the × button.
+        </div>
+      </div>
+    </div>
+
+    <!-- SPECIAL OFFER -->
+    <div style="background:white;border-radius:20px;margin-bottom:28px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.06);border:1px solid #f0e8e0">
+      <div style="background:linear-gradient(135deg,#B8860B,#D4A843);padding:20px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:48px;height:48px;background:rgba(255,255,255,0.15);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px">🎁</div>
+          <div>
+            <h3 style="font-size:16px;font-weight:800;color:#1a0800;margin:0">Special Offer Section</h3>
+            <p style="font-size:12px;color:rgba(26,8,0,0.6);margin:3px 0 0">Promotional banner shown on homepage</p>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.15);padding:8px 16px;border-radius:30px">
+          <span style="font-size:12px;font-weight:700;color:rgba(26,8,0,0.6)">OFF</span>
+          <div style="position:relative;width:52px;height:28px;flex-shrink:0" onclick="toggleCheck('special_offer_enabled','offer-toggle','offer-thumb')">
+            <input type="checkbox" id="special_offer_enabled" style="opacity:0;width:0;height:0;position:absolute;pointer-events:none"/>
+            <div id="offer-toggle" style="position:absolute;inset:0;background:rgba(0,0,0,0.2);border-radius:20px;cursor:pointer;transition:0.3s">
+              <div id="offer-thumb" style="position:absolute;height:22px;width:22px;left:3px;top:3px;background:white;border-radius:50%;transition:0.3s;box-shadow:0 2px 6px rgba(0,0,0,0.2)"></div>
+            </div>
+          </div>
+          <span style="font-size:12px;font-weight:700;color:rgba(26,8,0,0.6)">ON</span>
+        </div>
+      </div>
+      <div style="padding:24px 28px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+          <div><label style="font-size:11px;font-weight:800;color:#B8860B;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:8px">Badge Text</label><input id="special_offer_badge" class="form-input" placeholder="🎁 SPECIAL OFFER" style="font-size:13px"/></div>
+          <div><label style="font-size:11px;font-weight:800;color:#B8860B;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:8px">Main Title</label><input id="special_offer_title" class="form-input" placeholder="Gift the Sweetness of Tradition" style="font-size:13px"/></div>
+        </div>
+        <div style="margin-bottom:16px"><label style="font-size:11px;font-weight:800;color:#B8860B;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:8px">Description</label><textarea id="special_offer_desc" class="form-textarea" rows="2" placeholder="Beautifully packed assorted sweet boxes..." style="font-size:13px"></textarea></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#fffbeb;border-radius:14px;padding:16px;border:1.5px solid #fde68a">
+          <div>
+            <div style="font-size:11px;font-weight:800;color:#92400e;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">🔴 Button 1</div>
+            <div style="margin-bottom:10px"><label style="font-size:11px;font-weight:700;color:#92400e;display:block;margin-bottom:5px">Text</label><input id="special_offer_btn1" class="form-input" placeholder="Order Gift Box →" style="font-size:13px"/></div>
+            <div><label style="font-size:11px;font-weight:700;color:#92400e;display:block;margin-bottom:5px">Link</label><input id="special_offer_btn1_link" class="form-input" placeholder="/shop" style="font-size:13px"/></div>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:800;color:#92400e;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">⚪ Button 2</div>
+            <div style="margin-bottom:10px"><label style="font-size:11px;font-weight:700;color:#92400e;display:block;margin-bottom:5px">Text</label><input id="special_offer_btn2" class="form-input" placeholder="Bulk Orders" style="font-size:13px"/></div>
+            <div><label style="font-size:11px;font-weight:700;color:#92400e;display:block;margin-bottom:5px">Link</label><input id="special_offer_btn2_link" class="form-input" placeholder="/contact" style="font-size:13px"/></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save Button -->
+    <div style="background:white;border-radius:16px;padding:20px 28px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 16px rgba(0,0,0,0.06);border:1px solid #f0e8e0;margin-bottom:32px">
+      <div style="font-size:13px;color:#9a8470;font-weight:600">💡 Changes save to database and apply on website immediately</div>
+      <button onclick="saveSettings()" style="background:linear-gradient(135deg,#8B1A1A,#6B1010);color:white;border:none;padding:14px 32px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;font-family:'DM Sans',sans-serif;box-shadow:0 4px 16px rgba(139,26,26,0.25);transition:all 0.2s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+        💾 Save All Settings
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ══ 11. MARKETING DATA ══ -->
+  <div id="sec-cdata" class="admin-section">
+    <div class="page-hd">
+      <div class="page-hd-left"><h1>Marketing Data</h1><p>Customer database for campaigns</p></div>
+      <div class="page-hd-actions">
+        <button class="btn btn-outline" onclick="syncCustomers()">🔄 Sync from Orders</button>
+        <button class="btn btn-outline" onclick="openAddCustomer()">+ Add Customer</button>
+        <button class="btn btn-primary" onclick="doExportCustomers()">📥 Export Excel</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num" id="cd-total">—</div><div class="stat-label">Total</div></div>
+      <div class="stat-box green"><div class="stat-num" id="cd-email">—</div><div class="stat-label">With Email</div></div>
+      <div class="stat-box blue"><div class="stat-num" id="cd-phone">—</div><div class="stat-label">With Phone</div></div>
+      <div class="stat-box gold"><div class="stat-num" id="cd-recent">—</div><div class="stat-label">New This Month</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Customer List</div>
+        <input class="form-input" id="cd-search" placeholder="🔍 Search name, email, phone..." style="width:260px" oninput="filterCData()"/>
+      </div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Spent</th><th>Tags</th><th>Actions</th></tr></thead><tbody id="cd-body"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ══ 12. SUPPORT TICKETS ══ -->
+  <div id="sec-tickets" class="admin-section">
+    <div class="page-hd"><div class="page-hd-left"><h1>Support Tickets</h1><p>Customer support requests</p></div></div>
+    <div class="tab-bar">
+      <button class="tab-btn active" data-status="all" onclick="filterTickets('all')">All</button>
+      <button class="tab-btn" data-status="open" onclick="filterTickets('open')">🔴 Open</button>
+      <button class="tab-btn" data-status="in_progress" onclick="filterTickets('in_progress')">🟡 In Progress</button>
+      <button class="tab-btn" data-status="resolved" onclick="filterTickets('resolved')">🟢 Resolved</button>
+      <button class="tab-btn" data-status="closed" onclick="filterTickets('closed')">⚫ Closed</button>
+    </div>
+    <div id="tickets-list"></div>
+  </div>
+
+  <!-- ══ 13. COUPONS ══ -->
+  <div id="sec-coupons" class="admin-section">
+    <div class="page-hd"><div class="page-hd-left"><h1>Coupons</h1><p>Discount codes and promotions</p></div></div>
+    <div class="card">
+      <div class="card-header"><div class="card-title" id="cp-form-title">Create Coupon</div></div>
+      <div class="card-body">
+        <input type="hidden" id="cp-id"/>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label">Code *</label><input class="form-input" id="cp-code" placeholder="DIWALI20" oninput="this.value=this.value.toUpperCase()"/></div>
+          <div class="form-group"><label class="form-label">Type</label><select class="form-select" id="cp-type"><option value="percent">% Percentage Off</option><option value="flat">₹ Flat Amount Off</option></select></div>
+          <div class="form-group"><label class="form-label">Value *</label><input class="form-input" id="cp-val" type="number" placeholder="10"/></div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label class="form-label">Min Order (₹)</label><input class="form-input" id="cp-min" type="number" placeholder="0"/></div>
+          <div class="form-group"><label class="form-label">Description</label><input class="form-input" id="cp-desc" placeholder="e.g. 10% off for new customers"/></div>
+        </div>
+        <button class="btn btn-primary" id="cp-save-btn" onclick="createCoupon()">🎟️ Create Coupon</button>
+        <button class="btn btn-outline" id="cp-clear-btn" style="display:none" onclick="clearCouponForm()">Cancel Edit</button>
+      </div>
+    </div>
+    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Min Order</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead><tbody id="cp-body"></tbody></table></div></div>
+  </div>
+
+  <!-- ══ 14. BANNERS ══ -->
+  <div id="sec-banners" class="admin-section">
+    <div class="page-hd">
+      <div class="page-hd-left"><h1>Homepage Banners</h1><p>Manage slider slides</p></div>
+      <div class="page-hd-actions">
+        <button class="btn btn-primary" onclick="clearBannerForm();document.getElementById('ban-form-title').scrollIntoView()">+ Add New Banner</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title" id="ban-form-title">Add Banner</div></div>
+      <div class="card-body">
+        <input type="hidden" id="ban-id"/>
+        <div class="form-row-2">
+          <div class="form-group"><label class="form-label">Title *</label><input class="form-input" id="ban-title" placeholder="Taste the Tradition"/></div>
+          <div class="form-group"><label class="form-label">Subtitle</label><input class="form-input" id="ban-sub" placeholder="Brief description"/></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label">Badge Text</label><input class="form-input" id="ban-badge" placeholder="✨ PURE GHEE · EST. 1950"/></div>
+          <div class="form-group"><label class="form-label">Button Text</label><input class="form-input" id="ban-cta" placeholder="Shop Now"/></div>
+          <div class="form-group"><label class="form-label">Button Link</label><input class="form-input" id="ban-link" placeholder="/shop?type=sweet"/></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label">Emoji</label><input class="form-input" id="ban-emoji" placeholder="🍬"/></div>
+          <div class="form-group"><label class="form-label">Background</label>
+            <select class="form-select" id="ban-bg">
+              <option value="slide-1">🔴 Deep Red</option><option value="slide-2">🟤 Brown</option>
+              <option value="slide-3">🟢 Green</option><option value="slide-4">🟣 Purple</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Position (order)</label><input class="form-input" id="ban-pos" type="number" placeholder="0"/></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Banner Photo (optional — replaces emoji/gradient with a real image)</label>
+          <input type="hidden" id="ban-image"/>
+          <div id="ban-image-preview" style="display:none;margin-bottom:10px">
+            <img id="ban-image-preview-img" style="width:100%;max-width:400px;height:140px;object-fit:cover;border-radius:10px;border:1.5px solid var(--border)"/>
+            <button class="btn btn-sm btn-outline" style="margin-top:6px" onclick="removeBannerImage()">✕ Remove photo</button>
+          </div>
+          <input type="file" id="ban-image-file" accept="image/*" style="display:none" onchange="uploadBannerImage(this.files[0])"/>
+          <button class="btn btn-outline" id="ban-image-btn" onclick="document.getElementById('ban-image-file').click()">📤 Upload Banner Photo</button>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-primary" onclick="saveBanner()">💾 Save Banner</button>
+          <button class="btn btn-outline" id="ban-clear-btn" onclick="clearBannerForm();window.scrollTo(0,0)">+ Add New Banner</button>
+        </div>
+      </div>
+    </div>
+    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Pos</th><th>Emoji</th><th>Title</th><th>Button</th><th>Link</th><th>Status</th><th>Actions</th></tr></thead><tbody id="ban-body"></tbody></table></div></div>
+  </div>
+
+  <!-- ══ 15. SHIPPING ══ -->
+  <div id="sec-shipping" class="admin-section">
+    <div class="page-hd"><div class="page-hd-left"><h1>Shipping Methods</h1><p>Configure delivery options</p></div></div>
+    <div class="card">
+      <div class="card-header"><div class="card-title" id="sh-form-title">Add Method</div></div>
+      <div class="card-body">
+        <input type="hidden" id="sh-id"/>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label">Name *</label><input class="form-input" id="sh-name" placeholder="Express Delivery"/></div>
+          <div class="form-group"><label class="form-label">Price (₹)</label><input class="form-input" id="sh-price" type="number" placeholder="0 for free"/></div>
+          <div class="form-group"><label class="form-label">Free Above (₹)</label><input class="form-input" id="sh-free" type="number" placeholder="999"/></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label">Min Days</label><input class="form-input" id="sh-min" type="number" placeholder="1"/></div>
+          <div class="form-group"><label class="form-label">Max Days</label><input class="form-input" id="sh-max" type="number" placeholder="3"/></div>
+          <div class="form-group"><label class="form-label">Description</label><input class="form-input" id="sh-desc" placeholder="Description..."/></div>
+        </div>
+        <button class="btn btn-primary" id="sh-save-btn" onclick="addShipping()">+ Add Method</button>
+        <button class="btn btn-outline" id="sh-clear-btn" style="display:none" onclick="clearShippingForm()">Cancel Edit</button>
+      </div>
+    </div>
+    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Price</th><th>Free Above</th><th>Delivery Time</th><th>Status</th><th>Actions</th></tr></thead><tbody id="sh-body"></tbody></table></div></div>
+  </div>
+
+  <!-- ══ 16. DELIVERY ZONES ══ -->
+  <div id="sec-zones" class="admin-section">
+    <div class="page-hd"><div class="page-hd-left"><h1>Delivery Zones</h1><p>Manage pincodes and areas</p></div></div>
+    <div class="card">
+      <div class="card-header"><div class="card-title" id="z-form-title">Add Zone</div></div>
+      <div class="card-body">
+        <input type="hidden" id="z-id"/>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label">Pincode *</label><input class="form-input" id="z-pin" placeholder="530016" maxlength="6"/></div>
+          <div class="form-group"><label class="form-label">Area Name *</label><input class="form-input" id="z-area" placeholder="Dwaraka Nagar, Visakhapatnam"/></div>
+          <div class="form-group"><label class="form-label">State</label><input class="form-input" id="z-state" placeholder="Andhra Pradesh"/></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label">Delivery Time</label><input class="form-input" id="z-time" placeholder="1-2 hours"/></div>
+          <div class="form-group"><label class="form-label">Min Order for Free Delivery (₹)</label><input class="form-input" id="z-min" type="number" placeholder="1000"/></div>
+          <div class="form-group"><label class="form-label">Delivery Fee (₹)</label><input class="form-input" id="z-fee" type="number" placeholder="49"/></div>
+        </div>
+        <div style="margin-top:4px">
+          <button class="btn btn-primary" id="z-save-btn" onclick="addZone()">+ Add Zone</button>
+          <button class="btn btn-outline" id="z-clear-btn" style="display:none" onclick="clearZoneForm()">Cancel Edit</button>
+          <p style="font-size:12px;color:var(--text-2);margin-top:8px">Orders below the free-delivery threshold in this zone are charged the delivery fee automatically at checkout.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">All Zones</div>
+        <input class="form-input" id="z-search" placeholder="🔍 Search pincode or area..." style="width:240px" oninput="filterZones()"/>
+      </div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Pincode</th><th>Area</th><th>State</th><th>Time</th><th>Min Order</th><th>Delivery Fee</th><th>Status</th><th>Actions</th></tr></thead><tbody id="z-body"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ══ 17. FAQs ══ -->
+  <div id="sec-faqs" class="admin-section">
+    <div class="page-hd"><div class="page-hd-left"><h1>FAQs</h1><p>Frequently asked questions</p></div></div>
+    <div class="card">
+      <div class="card-header"><div class="card-title" id="faq-form-title">Add FAQ</div></div>
+      <div class="card-body">
+        <input type="hidden" id="faq-id"/>
+        <div class="form-row-2">
+          <div class="form-group"><label class="form-label">Question *</label><input class="form-input" id="faq-q" placeholder="e.g. What is the shelf life?"/></div>
+          <div class="form-group"><label class="form-label">Category</label>
+            <select class="form-select" id="faq-cat">
+              <option value="general">General</option><option value="products">Products</option>
+              <option value="delivery">Delivery</option><option value="orders">Orders</option><option value="returns">Returns</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Answer *</label><textarea class="form-textarea" id="faq-a" placeholder="Detailed answer..."></textarea></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-primary" onclick="saveFaq()">💾 Save FAQ</button>
+          <button class="btn btn-outline" onclick="clearFaqForm()">Clear</button>
+        </div>
+      </div>
+    </div>
+    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Question</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead><tbody id="faq-body"></tbody></table></div></div>
+  </div>
+
+  <!-- ══ 18. MESSAGES ══ -->
+  <div id="sec-messages" class="admin-section">
+    <div class="page-hd"><div class="page-hd-left"><h1>Messages</h1><p>Customer enquiries from contact form</p></div></div>
+    <div id="msg-list"></div>
+  </div>
+
+  <!-- ══ 19. STAFF ══ -->
+  <div id="sec-staff" class="admin-section">
+    <div class="page-hd"><div class="page-hd-left"><h1>Staff & Roles</h1><p>Manage admin accounts</p></div></div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Add Staff Member</div></div>
+      <div class="card-body">
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label">Name *</label><input class="form-input" id="st-name" placeholder="Staff name"/></div>
+          <div class="form-group"><label class="form-label">Email *</label><input class="form-input" type="email" id="st-email" placeholder="staff@email.com"/></div>
+          <div class="form-group"><label class="form-label">Password *</label><input class="form-input" type="password" id="st-pass" placeholder="Min 6 characters"/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Role</label>
+          <select class="form-select" id="st-role">
+            <option value="staff">Staff (View Only)</option>
+            <option value="manager">Manager (Orders + Products)</option>
+            <option value="admin">Admin (Full Access)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="addStaff()">+ Add Staff</button>
+      </div>
+    </div>
+    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="st-body"></tbody></table></div></div>
+  </div>
+
+  <!-- ══ 20. PAYMENT ══ -->
+  <div id="sec-payment" class="admin-section">
+    <div class="page-hd"><div class="page-hd-left"><h1>Payment Settings</h1><p>Configure payment gateways</p></div></div>
+    <div class="alert alert-warning">⏳ Razorpay integration is pending. Currently accepting Cash on Delivery, UPI and Card payments.</div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">💳 Razorpay (Coming Soon)</div></div>
+      <div class="card-body">
+        <div class="form-row-2">
+          <div class="form-group"><label class="form-label">Key ID</label><input class="form-input" placeholder="rzp_live_..." disabled style="background:#f5f5f5;cursor:not-allowed"/></div>
+          <div class="form-group"><label class="form-label">Key Secret</label><input class="form-input" type="password" placeholder="••••••••••••" disabled style="background:#f5f5f5;cursor:not-allowed"/></div>
+        </div>
+        <button class="btn btn-outline" disabled style="opacity:0.5;cursor:not-allowed">Save Keys (Coming Soon)</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Active Payment Methods</div></div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+          <div style="background:white;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px;display:flex;align-items:center;gap:10px">
+            <span style="font-size:26px">💵</span>
+            <div><div style="font-size:13px;font-weight:700;color:var(--text-1)">Cash on Delivery</div>
+            <span class="badge badge-green" style="margin-top:4px">✅ Active</span></div>
+          </div>
+          <div style="background:white;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px;display:flex;align-items:center;gap:10px">
+            <span style="font-size:26px">📱</span>
+            <div><div style="font-size:13px;font-weight:700;color:var(--text-1)">UPI (GPay/PhonePe)</div>
+            <span class="badge badge-green" style="margin-top:4px">✅ Active</span></div>
+          </div>
+          <div style="background:white;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px;display:flex;align-items:center;gap:10px">
+            <span style="font-size:26px">💳</span>
+            <div><div style="font-size:13px;font-weight:700;color:var(--text-1)">Credit/Debit Card</div>
+            <span class="badge badge-green" style="margin-top:4px">✅ Active</span></div>
+          </div>
+          <div style="background:white;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px;display:flex;align-items:center;gap:10px">
+            <span style="font-size:26px">🏦</span>
+            <div><div style="font-size:13px;font-weight:700;color:var(--text-1)">Net Banking</div>
+            <span class="badge badge-green" style="margin-top:4px">✅ Active</span></div>
+          </div>
+          <div style="background:white;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px;display:flex;align-items:center;gap:10px">
+            <span style="font-size:26px">💳</span>
+            <div><div style="font-size:13px;font-weight:700;color:var(--text-1)">Razorpay</div>
+            <span class="badge badge-yellow" style="margin-top:4px">⏳ Soon</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BACKUPS ══ -->
+  <div id="sec-backups" class="admin-section">
+    <div class="page-hd"><div class="page-hd-left"><h1>Backups</h1><p>Automatic database backups, local + optional Google Drive</p></div></div>
+
+    <div class="card">
+      <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+        <div>
+          <div style="font-weight:700;color:var(--text-1);font-size:14px" id="backup-drive-status">Checking Google Drive status…</div>
+          <div style="font-size:12px;color:var(--text-2);margin-top:4px">Backups run automatically every 24 hours. Backups older than 30 days are deleted automatically.</div>
+        </div>
+        <button class="btn btn-primary" id="backup-run-btn" onclick="runBackupNow()">💾 Run Backup Now</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Backup History</div></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Filename</th><th>Created</th><th>Size</th><th>Actions</th></tr></thead><tbody id="backups-body"></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">Sales Summary Reports</div><div class="card-subtitle">Automatic emails so you don't have to log in to check yesterday's numbers</div></div></div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--bg-2,#faf8f5);border-radius:10px">
+          <div>
+            <div style="font-weight:700;font-size:13px;color:var(--text-1)">📅 Daily Summary</div>
+            <div style="font-size:12px;color:var(--text-2)">Sent every morning covering yesterday's orders</div>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="summary_daily_enabled" style="width:18px;height:18px;cursor:pointer"/>
+          </label>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--bg-2,#faf8f5);border-radius:10px">
+          <div>
+            <div style="font-weight:700;font-size:13px;color:var(--text-1)">📊 Weekly Recap</div>
+            <div style="font-size:12px;color:var(--text-2)">Extra email on Mondays covering the last 7 days</div>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="summary_weekly_enabled" style="width:18px;height:18px;cursor:pointer"/>
+          </label>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label">Send Time</label><input class="form-input" type="time" id="summary_time"/></div>
+          <div class="form-group" style="grid-column:span 2"><label class="form-label">Send To (leave blank to use shop email)</label><input class="form-input" type="email" id="summary_recipient" placeholder="mithaikrishna.sales@gmail.com"/></div>
+        </div>
+        <div>
+          <button class="btn btn-primary" onclick="saveSummarySettings()">💾 Save Report Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- end admin-page -->
+</div><!-- end admin-main -->
+</div><!-- end admin-layout -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="cdata-modal" onclick="if(event.target===this)closeM('cdata-modal')">
+  <div class="modal-box"><button class="modal-close" onclick="closeM('cdata-modal')">×</button>
+    <div class="modal-title" id="cdata-modal-title">Add Customer</div>
+    <input type="hidden" id="cm-id"/>
+    <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="cm-name" placeholder="Customer name"/></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="cm-email" placeholder="email@example.com"/></div>
+    <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="cm-phone" placeholder="+91 XXXXX XXXXX"/></div>
+    <div class="form-group"><label class="form-label">Address</label><textarea class="form-textarea" id="cm-addr" placeholder="Full address..."></textarea></div>
+    <div class="form-group"><label class="form-label">Tags</label><input class="form-input" id="cm-tags" placeholder="vip, bulk-buyer, festival"/></div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="cm-notes" rows="2" placeholder="Notes..."></textarea></div>
+    <button class="btn btn-primary" style="width:100%" onclick="saveCData()">💾 Save</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="ticket-modal" onclick="if(event.target===this)closeM('ticket-modal')">
+  <div class="modal-box"><button class="modal-close" onclick="closeM('ticket-modal')">×</button>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <div style="width:42px;height:42px;background:linear-gradient(135deg,#8B1A1A,#A52020);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px">🎫</div>
+      <div>
+        <div class="modal-title" style="margin:0">Reply to Ticket</div>
+        <div style="font-size:12px;color:var(--text-2);margin-top:2px">Reply will be sent to customer via email automatically</div>
+      </div>
+    </div>
+    <input type="hidden" id="tm-id"/>
+    <div class="form-group"><label class="form-label">Status</label>
+      <select class="form-select" id="tm-status">
+        <option value="open">🔴 Open</option><option value="in_progress">🟡 In Progress</option>
+        <option value="resolved">🟢 Resolved</option><option value="closed">⚫ Closed</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Priority</label>
+      <select class="form-select" id="tm-priority">
+        <option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Your Reply</label>
+      <textarea class="form-textarea" id="tm-reply" rows="4" placeholder="Type your reply to the customer...&#10;&#10;This will be sent via WhatsApp when you click Save."></textarea>
+    </div>
+    <div style="background:#fff8f5;border:1px solid #fca5a5;border-radius:8px;padding:10px 14px;font-size:12px;font-weight:600;color:#8B1A1A;margin-bottom:14px;display:flex;align-items:center;gap:8px">
+      ✉️ Reply will be emailed to the customer automatically when you save
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="saveTicket()">
+      ✉️ Save & Send Reply
+    </button>
+  </div>
+</div>
+
+<script src="/js/admin-auth.js"></script>
+<script>
+function getSweetEmoji(name) {
+  const n = (name||'').toLowerCase();
+  if(n.includes('ladoo')||n.includes('laddu')||n.includes('ladu'))return'🟡';
+  if(n.includes('barfi')||n.includes('burfi'))return'🟫';
+  if(n.includes('halwa'))return'🟠';
+  if(n.includes('gulab'))return'🔴';
+  if(n.includes('kaju')||n.includes('cashew'))return'⭐';
+  if(n.includes('peda'))return'🟤';
+  if(n.includes('mysore'))return'🟨';
+  if(n.includes('jangri')||n.includes('jalebi'))return'🌀';
+  if(n.includes('kaja'))return'🍯';
+  if(n.includes('pootharekulu'))return'📜';
+  if(n.includes('pista'))return'💚';
+  if(n.includes('badam')||n.includes('almond'))return'🟤';
+  if(n.includes('coconut')||n.includes('koberi'))return'🥥';
+  if(n.includes('chocolate'))return'🍫';
+  if(n.includes('mango'))return'🥭';
+  if(n.includes('dry fruit'))return'🍇';
+  return'🍬';
+}
+function getNamkeenEmoji(name) {
+  const n=(name||'').toLowerCase();
+  if(n.includes('cashew'))return'🥜';
+  if(n.includes('mixture')||n.includes('mix'))return'🌀';
+  if(n.includes('muruku')||n.includes('chakli')||n.includes('jantik'))return'🌀';
+  if(n.includes('chegodi')||n.includes('chekkalu'))return'🫓';
+  if(n.includes('boondi'))return'🟡';
+  if(n.includes('puvvulu'))return'🌸';
+  if(n.includes('ribbon')||n.includes('pakoda'))return'🎀';
+  return'🥨';
+}
+</script>
+<script>
+let allOrders=[], allProducts=[], allCats=[], allVars=[], allZones=[], allCData=[], allTickets=[];
+let revenueChart, catChart;
+let notifs = JSON.parse(localStorage.getItem('mk_notifs')||'[]');
+let lastOrderCount = parseInt(localStorage.getItem('mk_last_orders')||'0');
+
+const SL = {pending:'⏳ Pending',confirmed:'✅ Confirmed',preparing:'👨‍🍳 Preparing',out_for_delivery:'🚚 Out for Delivery',delivered:'🎉 Delivered',cancelled:'❌ Cancelled'};
+const SBadge = {pending:'badge-yellow',confirmed:'badge-blue',preparing:'badge-orange',out_for_delivery:'badge-green',delivered:'badge-green',cancelled:'badge-red'};
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', () => {
+  const user = Auth.getUser();
+  if (!user || !['admin','manager','staff'].includes(user.role)) { window.location.href='/admin/login'; return; }
+  document.getElementById('sb-name').textContent = user.name;
+  document.getElementById('sb-avatar').textContent = user.name[0].toUpperCase();
+
+  // Role-based sidebar hiding
+  const role = user.role;
+  if (role === 'staff') {
+    // Staff: can only view orders, dashboard, customers, messages, tickets
+    document.querySelectorAll('.sidebar-link').forEach(btn => {
+      const text = btn.textContent.trim();
+      const allowed = ['Dashboard','Orders','All Customers','Support Tickets','Messages'];
+      if (!allowed.some(a => text.includes(a))) btn.style.display = 'none';
+    });
+    document.querySelectorAll('.sidebar-section-label').forEach(label => {
+      const next = label.nextElementSibling;
+      if (next && next.style.display === 'none') label.style.display = 'none';
+    });
+  } else if (role === 'manager') {
+    // Manager: everything except Staff & Roles, Payment settings, Backups
+    document.querySelectorAll('.sidebar-link').forEach(btn => {
+      const text = btn.textContent.trim();
+      if (text.includes('Staff') || text.includes('Payment') || text.includes('Backups')) btn.style.display = 'none';
+    });
+  }
+  // Admin sees everything — no hiding needed
+
+  updateNotifBadge();
+  loadDashboard();
+  loadProducts();
+  setInterval(pollNewOrders, 30000);
+  document.addEventListener('click', e => {
+    if (!document.getElementById('notif-panel').contains(e.target) && !e.target.closest('[onclick="toggleNotif()"]'))
+      document.getElementById('notif-panel').classList.remove('open');
+  });
+});
+
+function adminLogout() {
+  // Clear server-side cookie via logout endpoint
+  fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+  Auth.logout();
+  window.location.href = '/admin/login';
+}
+
+const TITLES = {site_settings:'Site Settings',dashboard:'Dashboard',analytics:'Analytics',reports:'Reports',products:'Products',categories:'Categories',variants:'Weight Variants',stock:'Stock Alerts',orders:'Orders',refunds:'Refunds',customers:'Customers',cdata:'Marketing Data',tickets:'Support Tickets',coupons:'Coupons',banners:'Homepage Banners',shipping:'Shipping',zones:'Delivery Zones',faqs:'FAQs',messages:'Messages',staff:'Staff & Roles',payment:'Payment Settings',backups:'Backups'};
+
+function nav(name, el) {
+  document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById('sec-'+name)?.classList.add('active');
+  el?.classList.add('active');
+  document.getElementById('topbar-title').textContent = TITLES[name]||name;
+  const loaders = {site_settings:loadSettings,analytics:loadAnalytics,reports:()=>{},orders:loadOrders,refunds:loadRefunds,customers:loadCustomers,cdata:loadCData,tickets:loadTickets,coupons:loadCoupons,banners:loadBanners,shipping:loadShipping,zones:loadZones,faqs:loadFaqs,messages:loadMessages,staff:loadStaff,categories:loadCats,variants:loadVariants,stock:loadStock,backups:loadBackups};
+  if (loaders[name]) loaders[name]();
+  // Auto-close the mobile drawer after picking a section, so the content is visible
+  if (window.innerWidth <= 640) closeAdminSidebar();
+}
+
+// ── MOBILE SIDEBAR DRAWER ──
+function toggleAdminSidebar() {
+  document.getElementById('admin-hamburger').classList.contains('open') ? closeAdminSidebar() : openAdminSidebar();
+}
+function openAdminSidebar() {
+  document.querySelector('.admin-sidebar').classList.add('open');
+  document.getElementById('admin-sidebar-overlay').classList.add('open');
+  document.getElementById('admin-hamburger').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeAdminSidebar() {
+  document.querySelector('.admin-sidebar').classList.remove('open');
+  document.getElementById('admin-sidebar-overlay').classList.remove('open');
+  document.getElementById('admin-hamburger').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── NOTIFICATIONS ──
+function toggleNotif() { document.getElementById('notif-panel').classList.toggle('open'); }
+function addNotif(msg) {
+  notifs.unshift({msg,time:new Date().toLocaleTimeString('en-IN'),read:false});
+  if(notifs.length>20) notifs.pop();
+  localStorage.setItem('mk_notifs',JSON.stringify(notifs));
+  updateNotifBadge();
+}
+function clearNotifs() { notifs=[]; localStorage.setItem('mk_notifs','[]'); updateNotifBadge(); }
+function updateNotifBadge() {
+  const unread = notifs.filter(n=>!n.read).length;
+  document.getElementById('notif-dot').style.display = unread?'block':'none';
+  const list = document.getElementById('notif-list');
+  if (!notifs.length) { list.innerHTML='<div class="empty-state" style="padding:24px"><span class="empty-icon" style="font-size:28px">🔔</span><div class="empty-text">No notifications</div></div>'; return; }
+  list.innerHTML = notifs.map(n=>`<div class="notif-item ${n.read?'':'unread'}"><div>${n.msg}</div><div class="notif-time">${n.time}</div></div>`).join('');
+  notifs.forEach(n=>n.read=true);
+  localStorage.setItem('mk_notifs',JSON.stringify(notifs));
+}
+async function pollNewOrders() {
+  const s = await api('/users/stats');
+  if (lastOrderCount > 0 && s.totalOrders > lastOrderCount) {
+    addNotif(`🛒 ${s.totalOrders-lastOrderCount} new order(s) received!`);
+    updateNotifBadge();
+  }
+  lastOrderCount = s.totalOrders;
+  localStorage.setItem('mk_last_orders', lastOrderCount);
+  document.getElementById('pending-badge').textContent = s.pendingOrders||0;
+}
+
+// ── EXPORTS ──
+async function downloadExport(url, fallbackName) {
+  showToast('📥 Preparing download...');
+  try {
+    const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + Auth.getToken() } });
+    if (res.status === 401 || res.status === 403) { showToast('❌ Session expired — please log in again'); return; }
+    if (!res.ok) { showToast('❌ Export failed'); return; }
+    const disposition = res.headers.get('Content-Disposition') || '';
+    const match = disposition.match(/filename="?([^"]+)"?/);
+    const filename = match ? match[1] : fallbackName;
+    const blob = await res.blob();
+    const blobUrl = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    window.URL.revokeObjectURL(blobUrl);
+    showToast('✅ Downloaded');
+  } catch(e) { showToast('❌ Export failed: ' + e.message); }
+}
+function doExport(t) { downloadExport('/api/export/'+t, 'MithaiKrishna_'+t+'.xlsx'); }
+function doExportCustomers() { downloadExport('/api/customers/export', 'MithaiKrishna_Customers.xlsx'); }
+
+// ── DASHBOARD ──
+async function loadDashboard() {
+  const s = await api('/users/stats');
+  document.getElementById('s-orders').textContent = s.totalOrders||0;
+  document.getElementById('s-revenue').textContent = '₹'+(s.totalRevenue||0).toLocaleString('en-IN');
+  document.getElementById('s-customers').textContent = s.totalUsers||0;
+  document.getElementById('s-pending').textContent = s.pendingOrders||0;
+  document.getElementById('pending-badge').textContent = s.pendingOrders||0;
+  if (!lastOrderCount) { lastOrderCount=s.totalOrders; localStorage.setItem('mk_last_orders',lastOrderCount); }
+
+  const low = await api('/users/low-stock?threshold=10');
+  const ab = document.getElementById('low-stock-alert');
+  if (ab && low.length) ab.innerHTML=`<div class="alert alert-warning">⚠️ <strong>${low.length} product${low.length>1?'s':''} running low on stock!</strong> <a href="#" onclick="nav('stock',document.querySelector('[onclick*=stock]'));return false" style="color:var(--red);margin-left:8px;font-weight:700">View →</a></div>`;
+  else if (ab) ab.innerHTML='';
+
+  const statuses = Object.keys(SL);
+  document.getElementById('dash-orders').innerHTML = (s.recentOrders||[]).map(o=>{
+    const initial = (o.customer_name||'G').trim().charAt(0).toUpperCase();
+    return `
+    <tr>
+      <td><strong style="color:var(--red)">#${o.id}</strong></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:32px;height:32px;border-radius:50%;background:rgba(139,26,26,0.08);color:var(--red);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0">${initial}</div>
+          <div><strong>${o.customer_name||'Guest'}</strong><br><span class="text-muted" style="font-size:11px">${o.email||''}</span></div>
+        </div>
+      </td>
+      <td class="text-muted" style="font-size:12px">${(o.items||[]).length} item${(o.items||[]).length===1?'':'s'}</td>
+      <td><strong>₹${o.total_amount}</strong></td>
+      <td><span class="badge ${SBadge[o.status]||'badge-gray'}">${SL[o.status]||o.status}</span></td>
+      <td class="text-muted">${new Date(o.created_at).toLocaleDateString('en-IN')}</td>
+      <td>
+        <div style="display:flex;gap:6px;align-items:center">
+          <a href="/api/invoice/${o.id}?from=admin" target="_blank" class="btn btn-sm btn-outline" style="width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center" title="Print Invoice">🖨️</a>
+          <button class="btn btn-sm btn-primary" style="width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center" onclick="nav('orders',document.querySelector('[data-section=orders]'));setTimeout(()=>document.getElementById('sec-orders').scrollIntoView(),300)" title="Manage in Orders">→</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" class="empty-state">No orders yet</td></tr>';
+}
+
+// ── ANALYTICS ──
+async function loadAnalytics() {
+  const d = await api('/users/revenue');
+  const s = await api('/users/stats');
+  const today = new Date().toISOString().split('T')[0];
+  const weekAgo = new Date(Date.now()-7*24*60*60*1000).toISOString().split('T')[0];
+  document.getElementById('r-today').textContent='₹'+(d.daily||[]).filter(x=>x.date===today).reduce((a,x)=>a+(x.revenue||0),0).toLocaleString('en-IN');
+  document.getElementById('r-week').textContent='₹'+(d.daily||[]).filter(x=>x.date>=weekAgo).reduce((a,x)=>a+(x.revenue||0),0).toLocaleString('en-IN');
+  document.getElementById('r-month').textContent='₹'+(d.daily||[]).reduce((a,x)=>a+(x.revenue||0),0).toLocaleString('en-IN');
+  document.getElementById('r-total').textContent='₹'+(s.totalRevenue||0).toLocaleString('en-IN');
+
+  const rCtx=document.getElementById('revenueChart').getContext('2d');
+  if(revenueChart)revenueChart.destroy();
+  revenueChart=new Chart(rCtx,{type:'line',data:{labels:(d.daily||[]).map(x=>x.date.slice(5)),datasets:[{label:'Revenue',data:(d.daily||[]).map(x=>x.revenue||0),borderColor:'#8B1A1A',backgroundColor:'rgba(139,26,26,0.08)',fill:true,tension:0.4,pointBackgroundColor:'#D4A843',pointRadius:3}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  const cCtx=document.getElementById('categoryChart').getContext('2d');
+  if(catChart)catChart.destroy();
+  catChart=new Chart(cCtx,{type:'doughnut',data:{labels:(d.byCategory||[]).map(x=>x.category),datasets:[{data:(d.byCategory||[]).map(x=>x.revenue||0),backgroundColor:['#8B1A1A','#D4A843','#2C1A0E','#5C3317','#A52020','#B8902E']}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}});
+
+  document.getElementById('top-prods').innerHTML=(d.topProducts||[]).map((p,i)=>`
+    <div class="top-prod-row">
+      <div class="top-prod-rank">${i+1}</div>
+      <div class="top-prod-name">${p.name}</div>
+      <div class="text-muted">${p.total_sold} sold</div>
+      <div class="top-prod-val">₹${(p.revenue||0).toLocaleString('en-IN')}</div>
+    </div>`).join('')||'<div class="empty-state"><span class="empty-icon">📊</span><div class="empty-text">No sales data yet</div></div>';
+}
+
+// ── REPORTS ──
+let lastReportData = null;
+function setReportPreset(preset) {
+  const today = new Date();
+  const fmt = d => d.toISOString().split('T')[0];
+  let from, to = fmt(today);
+  if (preset === 'today') { from = fmt(today); }
+  else if (preset === '7d') { from = fmt(new Date(today.getTime() - 6*24*60*60*1000)); }
+  else if (preset === '30d') { from = fmt(new Date(today.getTime() - 29*24*60*60*1000)); }
+  else if (preset === 'month') { from = fmt(new Date(today.getFullYear(), today.getMonth(), 1)); }
+  else if (preset === 'lastmonth') {
+    const lm = new Date(today.getFullYear(), today.getMonth()-1, 1);
+    from = fmt(lm);
+    to = fmt(new Date(today.getFullYear(), today.getMonth(), 0));
+  }
+  else if (preset === 'year') { from = fmt(new Date(today.getFullYear(), 0, 1)); }
+  document.getElementById('rep-from').value = from;
+  document.getElementById('rep-to').value = to;
+  loadReport();
+}
+async function loadReport() {
+  const from=document.getElementById('rep-from').value;
+  const to=document.getElementById('rep-to').value;
+  let url='/admin/reports/sales?';
+  if(from)url+='from='+from+'&';
+  if(to)url+='to='+to;
+  const d=await api(url);
+  lastReportData = d;
+  document.getElementById('report-out').style.display='block';
+  const sm=d.summary||{};
+  document.getElementById('rep-stats').innerHTML=`
+    <div class="stat-box"><div class="stat-num">${sm.total_orders||0}</div><div class="stat-label">Total Orders</div></div>
+    <div class="stat-box green"><div class="stat-num">₹${((sm.total_revenue||0)).toLocaleString('en-IN')}</div><div class="stat-label">Revenue</div></div>
+    <div class="stat-box blue"><div class="stat-num">₹${Math.round(sm.avg_order||0).toLocaleString('en-IN')}</div><div class="stat-label">Avg Order</div></div>`;
+  document.getElementById('rep-prods').innerHTML=(d.topProducts||[]).map(p=>`<tr><td><strong>${p.name}</strong></td><td>${p.sold}</td><td><strong style="color:var(--red)">₹${(p.revenue||0).toLocaleString('en-IN')}</strong></td></tr>`).join('')||'<tr><td colspan="3" class="empty-state">No data</td></tr>';
+  document.getElementById('rep-daily').innerHTML=(d.daily||[]).map(x=>`<tr><td>${new Date(x.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</td><td>${x.orders}</td><td><strong>₹${(x.revenue||0).toLocaleString('en-IN')}</strong></td></tr>`).join('')||'<tr><td colspan="3" class="empty-state">No data</td></tr>';
+  document.getElementById('rep-cats').innerHTML=(d.byCategory||[]).map(c=>`<tr><td><strong>${c.category||'Uncategorized'}</strong></td><td>${c.sold}</td><td><strong style="color:var(--red)">₹${(c.revenue||0).toLocaleString('en-IN')}</strong></td></tr>`).join('')||'<tr><td colspan="3" class="empty-state">No data</td></tr>';
+  const payLabels = {upi:'📱 UPI',online:'💳 Card/Net Banking',wallet:'👛 Wallet',cod:'💵 Cash on Delivery'};
+  document.getElementById('rep-pay').innerHTML=(d.byPayment||[]).map(p=>`<tr><td><strong>${payLabels[p.payment_method]||p.payment_method||'—'}</strong></td><td>${p.orders}</td><td><strong style="color:var(--red)">₹${(p.revenue||0).toLocaleString('en-IN')}</strong></td></tr>`).join('')||'<tr><td colspan="3" class="empty-state">No data</td></tr>';
+}
+function exportReportCSV() {
+  if (!lastReportData) { showToast('⚠️ Generate a report first'); return; }
+  const rows = [['Date','Orders','Revenue']];
+  (lastReportData.daily||[]).forEach(x => rows.push([x.date, x.orders, x.revenue]));
+  rows.push([]); rows.push(['Top Products','Units Sold','Revenue']);
+  (lastReportData.topProducts||[]).forEach(p => rows.push([p.name, p.sold, p.revenue]));
+  const csv = rows.map(r => r.map(c => `"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'sales-report-'+(document.getElementById('rep-from').value||'all')+'-to-'+(document.getElementById('rep-to').value||'now')+'.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── PRODUCTS ──
+async function loadProducts() {
+  console.log('loadProducts called, token:', Auth.getToken()?.substring(0,20)+'...');
+  const result = await api('/products/admin/all-public');
+  console.log('loadProducts result type:', typeof result, Array.isArray(result), result?.error || 'no error', 'length:', Array.isArray(result) ? result.length : 'N/A');
+  if (!Array.isArray(result)) {
+    if (result && (result.error === 'Unauthorized' || result.error === 'Invalid token')) {
+      showToast('⚠️ Session expired. Redirecting to login...');
+      setTimeout(() => { Auth.logout(); }, 2000);
+      return;
+    }
+    document.getElementById('prod-body').innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:red">❌ Failed to load products: ' + (result?.error || 'Unknown error') + '<br><small>Please refresh the page or re-login</small></td></tr>';
+    allProducts = [];
+  } else {
+    allProducts = result;
+  }
+  await loadCatsForSelect();
+
+  // Populate category filter dropdown
+  const catFilter = document.getElementById('prod-cat-filter');
+  if (catFilter && allCats.length) {
+    catFilter.innerHTML = '<option value="">📂 All Categories</option>' +
+      allCats.map(c => `<option value="${c.id}">${c.image||''} ${c.name} (${allProducts.filter(p=>p.category_id===c.id).length})</option>`).join('');
+  }
+
+  renderProducts(allProducts);
+}
+async function loadCatsForSelect() {
+  allCats=await api('/products/all-categories');
+  const sel=document.getElementById('p-cat');
+  if(sel) sel.innerHTML='<option value="">Select category...</option>'+allCats.map(c=>`<option value="${c.id}">${c.image||''} ${c.name}</option>`).join('');
+}
+function renderProducts(prods) {
+  document.getElementById('prod-count').textContent=prods.length+' products';
+  document.getElementById('prod-body').innerHTML=prods.map(p=>`
+    <tr>
+      <td>${p.image?`<img src="${p.image}" class="prod-img" onerror="this.outerHTML='<div class=prod-emoji>${getSweetEmoji(p.name)}</div>'">`:`<div class="prod-emoji">${getSweetEmoji(p.name)}</div>`}</td>
+      <td><strong>${p.name}</strong><br><span class="text-muted">${(p.description||'').substring(0,40)}${p.description?.length>40?'...':''}</span></td>
+      <td>${p.category_name||'—'}</td>
+      <td><strong>₹${p.price}</strong></td>
+      <td class="${p.stock<=5?'stock-critical':p.stock<=20?'stock-low':'stock-ok'}">${p.stock||100}</td>
+      <td><span class="badge ${p.type==='namkeen'?'badge-green':'badge-gold'}">${p.type==='namkeen'?'🌶️ Khara/Snaks':'🍬 Sweet'}</span></td>
+      <td><span class="badge ${p.is_available?'badge-green':'badge-gray'}">${p.is_available?'Active':'Hidden'}</span></td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn btn-sm btn-outline" onclick='editProduct(${JSON.stringify(p)})'>Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="toggleProd(${p.id},${p.is_available?0:1})">${p.is_available?'Hide':'Show'}</button>
+      </td>
+    </tr>`).join('')||'<tr><td colspan="8" class="empty-state">No products found</td></tr>';
+}
+async function filterProducts() {
+  const q = document.getElementById('prod-search').value.toLowerCase();
+  const cat = document.getElementById('prod-cat-filter').value;
+  const type = document.getElementById('prod-type-filter').value;
+  const status = document.getElementById('prod-status-filter').value;
+
+  let filtered = allProducts;
+
+  if (q) filtered = filtered.filter(p => p.name.toLowerCase().includes(q) || (p.description||'').toLowerCase().includes(q));
+  if (cat) filtered = filtered.filter(p => String(p.category_id) === String(cat));
+  if (type) filtered = filtered.filter(p => p.type === type);
+  if (status === 'active') filtered = filtered.filter(p => p.is_available);
+  if (status === 'hidden') filtered = filtered.filter(p => !p.is_available);
+
+  renderProducts(filtered);
+}
+function editProduct(p){document.getElementById('p-id').value=p.id;document.getElementById('p-name').value=p.name;document.getElementById('p-price').value=p.price;document.getElementById('p-weight').value=p.weight||'';document.getElementById('p-cat').value=p.category_id||'';document.getElementById('p-type').value=p.type||'sweet';document.getElementById('p-stock').value=p.stock||100;document.getElementById('p-desc').value=p.description||'';document.getElementById('p-img-url').value=p.image||'';if(p.image){document.getElementById('p-img-preview').style.display='block';document.getElementById('p-img-preview-img').src=p.image;}else{document.getElementById('p-img-preview').style.display='none';}document.getElementById('p-featured').checked=!!p.is_featured;document.getElementById('p-avail').checked=!!p.is_available;document.getElementById('prod-form-title').textContent='Edit: '+p.name;document.getElementById('prod-form-card').scrollIntoView({behavior:'smooth'});}
+function clearProductForm(){document.getElementById('p-id').value='';['p-name','p-price','p-weight','p-stock','p-desc','p-img-url'].forEach(id=>document.getElementById(id).value='');document.getElementById('p-cat').value='';document.getElementById('p-type').value='sweet';document.getElementById('p-featured').checked=false;document.getElementById('p-avail').checked=true;document.getElementById('p-img-preview').style.display='none';document.getElementById('prod-form-title').textContent='Add New Product';}
+async function uploadProdPhoto(file){
+  if(!file) return;
+  const btn = document.getElementById('p-img-btn');
+  btn.textContent = '⏳ Uploading...'; btn.disabled = true;
+  const fd = new FormData(); fd.append('image', file);
+  try {
+    const res = await fetch('/api/upload/product-photo', { method:'POST', headers:{'Authorization':'Bearer '+Auth.getToken()}, body:fd });
+    const d = await res.json();
+    if (d.success) {
+      document.getElementById('p-img-url').value = d.imageUrl;
+      document.getElementById('p-img-preview').style.display = 'block';
+      document.getElementById('p-img-preview-img').src = d.imageUrl;
+      showToast('✅ Photo uploaded');
+    } else showToast('❌ '+(d.error||'Upload failed'));
+  } catch(e) { showToast('❌ Upload failed: '+e.message); }
+  btn.textContent = '📤 Upload Photo'; btn.disabled = false;
+}
+function removeProdPhoto(){document.getElementById('p-img-url').value='';document.getElementById('p-img-preview').style.display='none';}
+async function saveProduct(){
+  const id=document.getElementById('p-id').value;
+  const body={name:document.getElementById('p-name').value,price:parseFloat(document.getElementById('p-price').value),weight:document.getElementById('p-weight').value,category_id:document.getElementById('p-cat').value,type:document.getElementById('p-type').value,stock:parseInt(document.getElementById('p-stock').value)||100,description:document.getElementById('p-desc').value,image:document.getElementById('p-img-url').value,is_featured:document.getElementById('p-featured').checked,is_available:document.getElementById('p-avail').checked};
+  if(!body.name||!body.price){showToast('⚠️ Name and price required');return;}
+  const d=id?await api('/products/'+id,'PUT',body):await api('/products','POST',body);
+  if(d.success){showToast('✅ Product saved!');clearProductForm();loadProducts();}else showToast('❌ '+d.error);
+}
+async function toggleProd(id,val){const p=allProducts.find(x=>x.id===id);if(!p)return;await api('/products/'+id,'PUT',{...p,is_available:val});showToast(val?'✅ Product shown':'Product hidden');loadProducts();}
+
+// ── CATEGORIES ──
+async function loadCats(){
+  const res=await fetch('/api/categories',{headers:{'Authorization':'Bearer '+Auth.getToken()}});
+  const cats=await res.json();
+  document.getElementById('cat-body').innerHTML=cats.map(c=>`
+    <tr>
+      <td>${c.photo ? `<img src="${c.photo}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--border)" onerror="this.outerHTML='<span style=font-size:26px>${c.image||'🍬'}</span>'">` : `<span style="font-size:26px">${c.image||'🍬'}</span>`}</td>
+      <td><strong>${c.name}</strong></td>
+      <td class="text-muted">${c.description||'—'}</td>
+      <td><span class="badge badge-gold">${c.product_count||0} products</span></td>
+      <td style="display:flex;gap:6px">
+        <button class="btn btn-sm btn-outline" onclick='editCat(${JSON.stringify(c)})'>Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteCat(${c.id},'${(c.name||'').replace(/'/g,'')}')">Delete</button>
+      </td>
+    </tr>`).join('')||'<tr><td colspan="5" class="empty-state">No categories</td></tr>';
+}
+function editCat(c){document.getElementById('cat-id').value=c.id;document.getElementById('cat-name').value=c.name;document.getElementById('cat-emoji').value=c.image||'🍬';document.getElementById('cat-desc').value=c.description||'';document.getElementById('cat-photo').value=c.photo||'';if(c.photo){document.getElementById('cat-photo-preview').style.display='block';document.getElementById('cat-photo-preview-img').src=c.photo;}else{document.getElementById('cat-photo-preview').style.display='none';}document.getElementById('cat-form-title').textContent='Edit: '+c.name;window.scrollTo(0,0);}
+function clearCatForm(){document.getElementById('cat-id').value='';document.getElementById('cat-name').value='';document.getElementById('cat-emoji').value='🍬';document.getElementById('cat-desc').value='';document.getElementById('cat-photo').value='';document.getElementById('cat-photo-preview').style.display='none';document.getElementById('cat-form-title').textContent='Add Category';}
+async function uploadCatPhoto(file){
+  if(!file) return;
+  const btn = document.getElementById('cat-photo-btn');
+  btn.textContent = '⏳ Uploading...'; btn.disabled = true;
+  const fd = new FormData(); fd.append('image', file);
+  try {
+    const res = await fetch('/api/upload/category-image', { method:'POST', headers:{'Authorization':'Bearer '+Auth.getToken()}, body:fd });
+    const d = await res.json();
+    if (d.success) {
+      document.getElementById('cat-photo').value = d.imageUrl;
+      document.getElementById('cat-photo-preview').style.display = 'block';
+      document.getElementById('cat-photo-preview-img').src = d.imageUrl;
+      showToast('✅ Category photo uploaded');
+    } else showToast('❌ '+(d.error||'Upload failed'));
+  } catch(e) { showToast('❌ Upload failed: '+e.message); }
+  btn.textContent = '📤 Upload Category Photo'; btn.disabled = false;
+}
+function removeCatPhoto(){document.getElementById('cat-photo').value='';document.getElementById('cat-photo-preview').style.display='none';}
+async function saveCategory(){const id=document.getElementById('cat-id').value;const body={name:document.getElementById('cat-name').value,image:document.getElementById('cat-emoji').value,description:document.getElementById('cat-desc').value,photo:document.getElementById('cat-photo').value||''};if(!body.name){showToast('⚠️ Name required');return;}const d=id?await api('/categories/'+id,'PUT',body):await api('/categories','POST',body);if(d.success){showToast('✅ Saved!');clearCatForm();loadCats();loadCatsForSelect();}else showToast('❌ '+d.error);}
+async function deleteCat(id,name){if(!confirm('Delete "'+name+'"?'))return;const d=await api('/categories/'+id,'DELETE');if(d.success){showToast('✅ Deleted');loadCats();}else showToast('❌ '+d.error);}
+
+// ── VARIANTS ──
+let allVarsList=[];
+async function loadVariants(){
+  allProducts=allProducts.length?allProducts:await api('/products');
+  const vProd=document.getElementById('v-prod');
+  const vFilter=document.getElementById('v-filter');
+  const opts='<option value="">All Products</option>'+allProducts.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  if(vProd)vProd.innerHTML=opts.replace('All Products','Select Product...');
+  if(vFilter)vFilter.innerHTML=opts;
+  allVarsList=await api('/variants/admin/all');
+  renderVariants();
+}
+let collapsedVarCats = {}; // tracks which categories are collapsed; populated fresh on each render (defaults to collapsed)
+function toggleVarCat(catName) {
+  collapsedVarCats[catName] = !collapsedVarCats[catName];
+  renderVariants(true); // true = preserve current collapse state instead of resetting
+}
+function renderVariants(preserveState){
+  const f = document.getElementById('v-filter')?.value;
+  const vars = f ? allVarsList.filter(v => v.product_id == f) : allVarsList;
+  const body = document.getElementById('var-body');
+
+  if (!vars.length) { body.innerHTML = '<div class="empty-state">No variants</div>'; return; }
+
+  // Group: category -> product -> [variants]
+  const groups = {};
+  vars.forEach(v => {
+    const catKey = v.category_name || 'Uncategorized';
+    const prodKey = v.product_name;
+    if (!groups[catKey]) groups[catKey] = {};
+    if (!groups[catKey][prodKey]) groups[catKey][prodKey] = [];
+    groups[catKey][prodKey].push(v);
+  });
+
+  const catNames = Object.keys(groups).sort();
+  // Default every category to collapsed on a fresh load (not a toggle click) — keeps the page short
+  if (!preserveState) { collapsedVarCats = {}; catNames.forEach(c => collapsedVarCats[c] = true); }
+
+  body.innerHTML = catNames.map(catName => {
+    const productCount = Object.keys(groups[catName]).length;
+    const variantCount = Object.values(groups[catName]).reduce((sum, arr) => sum + arr.length, 0);
+    const isCollapsed = !!collapsedVarCats[catName];
+    return `
+    <div style="margin-bottom:14px;border:1px solid var(--border);border-radius:10px;overflow:hidden">
+      <div onclick="toggleVarCat('${catName.replace(/'/g,"\\'")}')" style="cursor:pointer;font-size:13px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:1px;padding:12px 16px;background:#faf7f4;display:flex;justify-content:space-between;align-items:center">
+        <span>${isCollapsed?'▶':'▼'} 📁 ${catName}</span>
+        <span style="font-weight:600;color:var(--text-2);font-size:12px;text-transform:none;letter-spacing:normal">${productCount} product${productCount===1?'':'s'} · ${variantCount} variant${variantCount===1?'':'s'}</span>
+      </div>
+      ${isCollapsed ? '' : `<div style="padding:14px 16px">
+      ${Object.keys(groups[catName]).sort().map(prodName => `
+        <div style="background:#faf7f4;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:10px">
+          <div style="font-weight:700;font-size:14px;color:var(--text-dark);margin-bottom:8px">🍬 ${prodName}</div>
+          <div class="tbl-wrap"><table class="tbl" style="margin:0"><thead><tr><th>Weight</th><th>Price (₹)</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+            ${groups[catName][prodName].map(v => `
+              <tr>
+                <td><span class="badge badge-gold">${v.weight}</span></td>
+                <td><input type="number" value="${v.price}" id="vp-${v.id}" class="form-input" style="width:90px"/></td>
+                <td><input type="number" value="${v.stock}" id="vs-${v.id}" class="form-input" style="width:80px"/></td>
+                <td><span class="badge ${v.is_available?'badge-green':'badge-gray'}">${v.is_available?'Active':'Hidden'}</span></td>
+                <td style="display:flex;gap:6px"><button class="btn btn-sm btn-primary" onclick="saveVar(${v.id},'${v.weight}',${v.is_available})">Save</button><button class="btn btn-sm btn-danger" onclick="delVar(${v.id})">Delete</button></td>
+              </tr>`).join('')}
+          </tbody></table></div>
+        </div>`).join('')}
+      </div>`}
+    </div>`;
+  }).join('');
+}
+async function addVariant(){let wt=document.getElementById('v-wt').value;if(wt==='custom')wt=document.getElementById('v-custom').value;const d=await api('/variants','POST',{product_id:parseInt(document.getElementById('v-prod').value),weight:wt,price:parseFloat(document.getElementById('v-price').value),stock:parseInt(document.getElementById('v-stock').value)||100});if(d.success){showToast('✅ Added!');loadVariants();}else showToast('❌ '+d.error);}
+async function saveVar(id,wt,avail){const d=await api('/variants/'+id,'PUT',{weight:wt,price:parseFloat(document.getElementById('vp-'+id).value),stock:parseInt(document.getElementById('vs-'+id).value),is_available:avail});if(d.success){showToast('✅ Saved!');}else showToast('❌ '+d.error);}
+async function delVar(id){if(!confirm('Delete?'))return;await api('/variants/'+id,'DELETE');showToast('✅ Deleted');loadVariants();}
+
+// ── STOCK ──
+async function loadStock(){const t=document.getElementById('stock-thresh').value||20;const prods=await api('/users/low-stock?threshold='+t);const ab=document.getElementById('stock-alert-box');if(!prods.length){if(ab)ab.innerHTML='<div class="alert alert-success">✅ All products have sufficient stock!</div>';document.getElementById('stock-body').innerHTML='<tr><td colspan="7" class="empty-state"><span class="empty-icon">✅</span><div class="empty-text">No low stock items</div></td></tr>';return;}if(ab)ab.innerHTML=`<div class="alert alert-warning">⚠️ <strong>${prods.length} product${prods.length>1?'s':''} below ${t} units!</strong></div>`;document.getElementById('stock-body').innerHTML=prods.map(p=>`<tr><td><strong>${p.name}</strong></td><td>${p.category_name||'—'}</td><td><span class="badge ${p.type==='namkeen'?'badge-green':'badge-gold'}">${p.type==='namkeen'?'🥨':'🍬'}</span></td><td>₹${p.price}</td><td class="${p.stock<=5?'stock-critical':p.stock<=10?'stock-low':'stock-ok'}">${p.stock} ${p.stock<=5?'🔴':p.stock<=10?'🟡':'🟢'}</td><td><span class="badge ${p.stock<=5?'badge-red':p.stock<=10?'badge-yellow':'badge-orange'}">${p.stock<=5?'Critical':p.stock<=10?'Low':'Moderate'}</span></td><td style="display:flex;gap:8px;align-items:center"><input type="number" id="si-${p.id}" value="${p.stock}" class="form-input" style="width:80px"/><button class="btn btn-sm btn-primary" onclick="updateStock(${p.id})">Update</button></td></tr>`).join('');}
+async function updateStock(id){const s=parseInt(document.getElementById('si-'+id).value);const d=await api('/users/stock/'+id,'PUT',{stock:s});if(d.success){showToast('✅ Stock updated');loadStock();}else showToast('❌ Error');}
+
+// ── ORDERS ──
+async function printShippingLabel(orderId) {
+  try {
+    const res = await fetch('/api/invoice/' + orderId + '/label', { headers: { 'Authorization': 'Bearer ' + Auth.getToken() } });
+    if (!res.ok) { showToast('❌ Failed to load shipping label'); return; }
+    const html = await res.text();
+    const blob = new Blob([html], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+  } catch(e) { showToast('❌ ' + e.message); }
+}
+
+function goToOrdersPage() {
+  const link = document.querySelector('.sidebar-link[onclick*="\'orders\'"]');
+  nav('orders', link);
+}
+
+let currentOrderStatus = 'all';
+async function loadOrders(){allOrders=await api('/orders/all');renderOrders();}
+function filterOrders(s,el){document.querySelectorAll('#sec-orders .tab-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');currentOrderStatus=s;renderOrders();}
+function getFilteredOrders(){
+  let list = currentOrderStatus==='all' ? allOrders : allOrders.filter(o=>o.status===currentOrderStatus);
+
+  const q = (document.getElementById('ord-search')?.value||'').trim().toLowerCase();
+  if (q) list = list.filter(o => (o.customer_name||'').toLowerCase().includes(q) || (o.phone||'').includes(q));
+
+  const range = document.getElementById('ord-daterange')?.value || 'all';
+  if (range !== 'all') {
+    const now = new Date();
+    let cutoff;
+    if (range === 'today') { cutoff = new Date(now.getFullYear(),now.getMonth(),now.getDate()); }
+    else if (range === '7d') { cutoff = new Date(now.getTime() - 7*24*60*60*1000); }
+    else if (range === 'month') { cutoff = new Date(now.getFullYear(),now.getMonth(),1); }
+    if (cutoff) list = list.filter(o => new Date(o.created_at) >= cutoff);
+  }
+  return list;
+}
+let collapsedGroups = { 'Older': true, 'This Month': true }; // groups collapsed by default; Today/Yesterday/This Week start open
+function groupOrdersByDate(orders) {
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfYesterday = new Date(startOfToday.getTime() - 24*60*60*1000);
+  const startOfWeek = new Date(startOfToday.getTime() - 6*24*60*60*1000);
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+  const groups = { 'Today': [], 'Yesterday': [], 'This Week': [], 'This Month': [], 'Older': [] };
+  orders.forEach(o => {
+    const d = new Date(o.created_at);
+    if (d >= startOfToday) groups['Today'].push(o);
+    else if (d >= startOfYesterday) groups['Yesterday'].push(o);
+    else if (d >= startOfWeek) groups['This Week'].push(o);
+    else if (d >= startOfMonth) groups['This Month'].push(o);
+    else groups['Older'].push(o);
+  });
+  return groups;
+}
+function toggleOrderGroup(name) {
+  collapsedGroups[name] = !collapsedGroups[name];
+  renderOrders();
+}
+function renderOrders(){
+  const orders = getFilteredOrders();
+  const statuses = Object.keys(SL);
+  if (!orders.length) { document.getElementById('orders-body').innerHTML = '<tr><td colspan="9" class="empty-state">No orders found</td></tr>'; return; }
+
+  const renderOrderRow = (o) => {
+    const isShipped = o.status === 'out_for_delivery';
+    const canShip   = o.status === 'preparing' || o.status === 'confirmed';
+    const isDone    = o.status === 'delivered' || o.status === 'cancelled';
+    return `<tr style="cursor:pointer" onclick="if(!event.target.closest('select,a,button'))openOrderDetail(${o.id})">
+      <td><strong style="color:var(--red);font-size:15px">#${o.id}</strong></td>
+      <td>
+        <div style="font-weight:700;font-size:13px">${o.customer_name||'Guest'}</div>
+        <div style="font-size:11px;color:var(--text-2);margin-top:2px">${o.customer_email||''}</div>
+        <div style="font-size:11px;color:var(--text-2)">${o.customer_phone||o.phone||''}</div>
+      </td>
+      <td style="font-size:12px;color:var(--text-2)">${(o.items||[]).length} item${(o.items||[]).length===1?'':'s'}</td>
+      <td><strong style="font-size:14px">₹${(o.total_amount||0).toLocaleString('en-IN')}</strong>${o.discount_amount>0?`<div style="font-size:11px;color:#16a34a;font-weight:600">−₹${o.discount_amount} off</div>`:''}</td>
+      <td><span style="background:#f5f0eb;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700">${(o.payment_method||'cod').toUpperCase()}</span></td>
+      <td style="font-size:12px;color:var(--text-2)">${new Date(o.created_at).toLocaleDateString('en-IN')}</td>
+      <td><span class="badge ${SBadge[o.status]||'badge-gray'}">${SL[o.status]||o.status}</span>
+        ${o.tracking_number?`<div style="font-size:10px;color:#16a34a;font-weight:700;margin-top:3px">📦 ${o.tracking_number}</div>`:''}
+      </td>
+      <td>
+        <select class="status-select" onchange="updateOrderStatus(${o.id},this.value)" ${isDone?'disabled':''}>
+          ${statuses.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${SL[s]}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+          <button class="btn btn-sm" style="background:var(--red);color:white;font-size:11px;padding:5px 10px" onclick="openOrderDetail(${o.id})">👁️ View</button>
+          <div style="display:flex;gap:5px">
+            <a href="/api/invoice/${o.id}?from=admin" target="_blank" class="btn btn-sm btn-outline" title="Print Invoice">🖨️</a>
+            <button class="btn btn-sm btn-outline" onclick="printShippingLabel(${o.id})" title="Print Shipping Label">📦</button>
+            ${o.customer_email?`<button class="btn btn-sm btn-outline" title="Resend Order Email" onclick="event.stopPropagation();resendOrderEmail(${o.id})">📧</button>`:''}
+          </div>
+          ${!isDone ? `<button class="btn btn-sm" style="background:${canShip||isShipped?'#0ea5e9':'#e0d8d0'};color:${canShip||isShipped?'white':'#9a9590'};font-size:11px;white-space:nowrap;padding:5px 10px" onclick="openShipModal(${o.id},'out_for_delivery')" ${!canShip&&!isShipped?'disabled title="Set to Confirmed or Preparing first"':''}>
+            🚚 ${isShipped?'Update Shipping':'Ship Order'}
+          </button>` : ''}
+        </div>
+      </td>
+    </tr>`;
+  };
+
+  // If a search/status filter is active, skip grouping — show a flat, fully-expanded list
+  // so filtered results are never hidden inside a collapsed section.
+  const hasActiveFilter = currentOrderStatus !== 'all' || (document.getElementById('ord-search')?.value||'').trim();
+  if (hasActiveFilter) {
+    document.getElementById('orders-body').innerHTML = orders.map(renderOrderRow).join('');
+    return;
+  }
+
+  const groups = groupOrdersByDate(orders);
+  let html = '';
+  Object.keys(groups).forEach(name => {
+    const groupOrders = groups[name];
+    if (!groupOrders.length) return;
+    const isCollapsed = !!collapsedGroups[name];
+    html += `<tr onclick="toggleOrderGroup('${name}')" style="cursor:pointer;background:#faf7f4">
+      <td colspan="9" style="padding:10px 16px;font-weight:800;font-size:13px;color:var(--red);border-top:1px solid var(--border)">
+        ${isCollapsed?'▶':'▼'} ${name} <span style="font-weight:600;color:var(--text-2);font-size:12px">(${groupOrders.length} order${groupOrders.length===1?'':'s'})</span>
+      </td>
+    </tr>`;
+    if (!isCollapsed) html += groupOrders.map(renderOrderRow).join('');
+  });
+  document.getElementById('orders-body').innerHTML = html;
+}
+function openOrderDetail(id){
+  const o = (allOrders||[]).find(x=>x.id===id);
+  if(!o){showToast('❌ Order not found');return;}
+  const statuses = Object.keys(SL);
+  const isDone = o.status==='delivered'||o.status==='cancelled';
+  const isShipped = o.status==='out_for_delivery';
+  const canShip = o.status==='preparing'||o.status==='confirmed';
+  const itemsHtml = (o.items||[]).map(i=>`
+    <div class="drawer-item-row">
+      <div>
+        <div style="font-weight:700">${i.name}</div>
+        <div style="font-size:11px;color:var(--text-3)">${i.weight||''} ×${i.quantity}</div>
+      </div>
+      <div style="font-weight:700">₹${((i.price||0)*(i.quantity||1)).toLocaleString('en-IN')}</div>
+    </div>`).join('');
+  document.getElementById('order-drawer-content').innerHTML = `
+    <button class="drawer-close" onclick="closeD('order-detail-drawer')">×</button>
+    <div class="drawer-header">
+      <div class="d-orderid">#MK-${String(o.id).padStart(5,'0')}</div>
+      <div class="d-date">Placed on ${new Date(o.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</div>
+      <div style="margin-top:12px"><span class="badge ${SBadge[o.status]||'badge-gray'}">${SL[o.status]||o.status}</span></div>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <div class="drawer-section-title">Customer</div>
+        <div class="drawer-info-grid">
+          <div class="drawer-info-item"><label>Name</label><span>${o.customer_name||'Guest'}</span></div>
+          <div class="drawer-info-item"><label>Phone</label><span>${o.customer_phone||o.phone||'—'}</span></div>
+          <div class="drawer-info-item" style="grid-column:1/-1"><label>Email</label><span>${o.customer_email||'—'}</span></div>
+          <div class="drawer-info-item" style="grid-column:1/-1"><label>Delivery Address</label><span>${o.delivery_address||'—'}</span></div>
+        </div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">Items (${(o.items||[]).length})</div>
+        ${itemsHtml||'<div style="font-size:12px;color:var(--text-3)">No items</div>'}
+        <div class="drawer-total-row"><span>Total</span><span>₹${(o.total_amount||0).toLocaleString('en-IN')}</span></div>
+        ${o.discount_amount>0?`<div style="text-align:right;font-size:12px;color:#16a34a;font-weight:600;margin-top:4px">−₹${o.discount_amount} discount applied${o.coupon_code?` (${o.coupon_code})`:''}</div>`:''}
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">Payment & Tracking</div>
+        <div class="drawer-info-grid">
+          <div class="drawer-info-item"><label>Payment Method</label><span>${(o.payment_method||'cod').toUpperCase()}</span></div>
+          <div class="drawer-info-item"><label>Last Updated</label><span>${new Date(o.updated_at||o.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div>
+          ${o.tracking_number?`<div class="drawer-info-item"><label>Tracking #</label><span>${o.tracking_number}</span></div>`:''}
+          ${o.courier?`<div class="drawer-info-item"><label>Courier</label><span>${o.courier}</span></div>`:''}
+        </div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">Update Status</div>
+        <select class="status-select" style="width:100%" onchange="updateOrderStatus(${o.id},this.value)" ${isDone?'disabled':''}>
+          ${statuses.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${SL[s]}</option>`).join('')}
+        </select>
+      </div>
+      <div class="drawer-actions">
+        <a href="/api/invoice/${o.id}?from=admin" target="_blank" class="btn btn-sm btn-outline">🖨️ Print Invoice</a>
+        <button class="btn btn-sm btn-outline" onclick="printShippingLabel(${o.id})">📦 Print Shipping Label</button>
+        ${o.customer_email?`<button class="btn btn-sm btn-outline" onclick="resendOrderEmail(${o.id})">📧 Resend Order Email</button>`:''}
+        ${!isDone?`<button class="btn btn-sm" style="background:${canShip||isShipped?'#0ea5e9':'#e0d8d0'};color:${canShip||isShipped?'white':'#9a9590'}" onclick="openShipModal(${o.id},'out_for_delivery')" ${!canShip&&!isShipped?'disabled title="Set to Confirmed or Preparing first"':''}>🚚 ${isShipped?'Update Shipping':'Ship Order'}</button>`:''}
+      </div>
+    </div>`;
+  openD('order-detail-drawer');
+}
+async function resendOrderEmail(id){
+  const d = await api('/orders/'+id+'/resend-email','POST');
+  if(d.success) showToast('✅ Email resent to '+d.sentTo);
+  else showToast('❌ '+(d.error||'Failed to resend email'));
+}
+function openD(id){document.getElementById(id)?.classList.add('open');}
+function closeD(id){document.getElementById(id)?.classList.remove('open');}
+async function updateOrderStatus(id, status) {
+  // If marking as out_for_delivery, prompt for tracking info
+  if (status === 'out_for_delivery') {
+    openShipModal(id, status);
+    return;
+  }
+  const d = await api('/orders/' + id + '/status', 'PUT', { status });
+  if (d.success) { showToast('✅ Order #' + id + ' updated to ' + status); loadOrders(); }
+  else showToast('❌ ' + d.error);
+}
+
+function openShipModal(orderId, status) {
+  document.getElementById('ship-order-id').value = orderId;
+  document.getElementById('ship-status').value = status;
+  document.getElementById('ship-tracking').value = '';
+  document.getElementById('ship-courier').value = '';
+  openM('ship-modal');
+}
+
+async function saveShipment() {
+  const id = document.getElementById('ship-order-id').value;
+  const status = document.getElementById('ship-status').value;
+  const tracking = document.getElementById('ship-tracking').value.trim();
+  const courier = document.getElementById('ship-courier').value.trim();
+  const d = await api('/orders/' + id + '/status', 'PUT', { status, tracking_number: tracking, courier });
+  if (d.success) {
+    showToast('🚚 Order #' + id + ' shipped! Tracking: ' + (tracking || 'N/A'));
+    closeM('ship-modal');
+    loadOrders();
+  } else showToast('❌ ' + d.error);
+}
+async function waOrder(id){const d=await api('/whatsapp/order-link/'+id);if(d.waLink)window.open(d.waLink,'_blank');else showToast('❌ No phone for this order');}
+
+// ── REFUNDS ──
+async function loadRefunds(){const refs=await api('/admin/refunds');document.getElementById('ref-body').innerHTML=refs.length?refs.map(r=>`<tr><td>#${r.id}</td><td><strong>#${r.order_id}</strong></td><td>${r.customer_name||'—'}</td><td><strong>₹${r.amount}</strong></td><td class="text-muted">${r.reason||'—'}</td><td><span class="badge ${r.status==='approved'?'badge-green':r.status==='rejected'?'badge-red':'badge-yellow'}">${r.status||'pending'}</span></td><td class="text-muted">${new Date(r.created_at).toLocaleDateString('en-IN')}</td><td><select class="status-select" onchange="updateRefund(${r.id},this.value)"><option value="pending" ${r.status==='pending'?'selected':''}>⏳ Pending</option><option value="approved" ${r.status==='approved'?'selected':''}>✅ Approved</option><option value="rejected" ${r.status==='rejected'?'selected':''}>❌ Rejected</option><option value="processed" ${r.status==='processed'?'selected':''}>💸 Processed</option></select></td></tr>`).join(''):'<tr><td colspan="8" class="empty-state">No refunds</td></tr>';}
+async function createRefund(){const d=await api('/admin/refunds','POST',{order_id:document.getElementById('ref-order').value,amount:document.getElementById('ref-amt').value,reason:document.getElementById('ref-reason').value});if(d.success){showToast('✅ Created');loadRefunds();}else showToast('❌ '+d.error);}
+async function updateRefund(id,status){await api('/admin/refunds/'+id,'PUT',{status});showToast('✅ Updated');loadRefunds();}
+
+// ── CUSTOMERS ──
+async function loadCustomers(){const users=await api('/users/all');document.getElementById('cust-body').innerHTML=users.map(u=>`<tr><td>#${u.id}</td><td><strong>${u.name}</strong></td><td>${u.email||'—'}</td><td>${u.phone||'—'}</td><td><span class="badge ${u.role==='admin'?'badge-red':'badge-blue'}">${u.role}</span></td><td class="text-muted">${new Date(u.created_at).toLocaleDateString('en-IN')}</td><td>${u.phone?`<a href="https://wa.me/${(u.phone||'').replace(/\D/g,'')}?text=Hello!" target="_blank" class="btn btn-sm wa-float-btn">📱 WA</a>`:'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty-state">No customers</td></tr>';}
+
+// ── MARKETING DATA ──
+async function loadCData(){const s=await api('/customers/stats');document.getElementById('cd-total').textContent=s.total||0;document.getElementById('cd-email').textContent=s.withEmail||0;document.getElementById('cd-phone').textContent=s.withPhone||0;document.getElementById('cd-recent').textContent=s.recent||0;allCData=await api('/customers');renderCData(allCData);}
+function renderCData(data){document.getElementById('cd-body').innerHTML=data.length?data.map(c=>`<tr><td>#${c.id}</td><td><strong>${c.name||'—'}</strong></td><td style="font-size:12px">${c.email?`<a href="mailto:${c.email}" style="color:var(--red)">${c.email}</a>`:'—'}</td><td>${c.phone||'—'}</td><td>${c.order_count||0}</td><td><strong style="color:var(--red)">₹${(c.total_spent||0).toLocaleString('en-IN')}</strong></td><td>${c.tags?c.tags.split(',').map(t=>`<span class="badge badge-red" style="margin:1px">${t.trim()}</span>`).join(''):'—'}</td><td style="display:flex;gap:5px"><button class="btn btn-sm btn-outline" onclick='openEditCData(${JSON.stringify(c)})'>Edit</button>${c.phone?`<a href="https://wa.me/${(c.phone||'').replace(/\D/g,'')}?text=Hello%20${encodeURIComponent(c.name||'')}!" target="_blank" class="btn btn-sm wa-float-btn">📱</a>`:''}</td></tr>`).join(''):'<tr><td colspan="8" class="empty-state">No data. Click Sync to import.</td></tr>';}
+function filterCData(){const q=(document.getElementById('cd-search').value||'').toLowerCase();renderCData(q?allCData.filter(c=>(c.name||'').toLowerCase().includes(q)||(c.email||'').toLowerCase().includes(q)||(c.phone||'').includes(q)):allCData);}
+async function syncCustomers(){showToast('🔄 Syncing...');await api('/customers');await loadCData();showToast('✅ Synced!');}
+function openAddCustomer(){document.getElementById('cm-id').value='';document.getElementById('cdata-modal-title').textContent='Add Customer';['cm-name','cm-email','cm-phone','cm-addr','cm-tags','cm-notes'].forEach(id=>document.getElementById(id).value='');openM('cdata-modal');}
+function openEditCData(c){document.getElementById('cm-id').value=c.id;document.getElementById('cdata-modal-title').textContent='Edit: '+(c.name||'');document.getElementById('cm-name').value=c.name||'';document.getElementById('cm-email').value=c.email||'';document.getElementById('cm-phone').value=c.phone||'';document.getElementById('cm-addr').value=c.address||'';document.getElementById('cm-tags').value=c.tags||'';document.getElementById('cm-notes').value=c.notes||'';openM('cdata-modal');}
+async function saveCData(){const id=document.getElementById('cm-id').value;const body={name:document.getElementById('cm-name').value,email:document.getElementById('cm-email').value,phone:document.getElementById('cm-phone').value,address:document.getElementById('cm-addr').value,tags:document.getElementById('cm-tags').value,notes:document.getElementById('cm-notes').value};const d=id?await api('/customers/'+id,'PUT',body):await api('/customers','POST',body);if(d.success){showToast('✅ Saved!');closeM('cdata-modal');loadCData();}else showToast('❌ '+d.error);}
+
+// ── TICKETS ──
+async function loadTickets(){
+  allTickets = await api('/admin/tickets');
+  filterTickets('all');
+}
+
+function filterTickets(s) {
+  // Update tab buttons
+  document.querySelectorAll('#sec-tickets .tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.status === s);
+  });
+
+  const list = s === 'all' ? allTickets : allTickets.filter(t => t.status === s);
+
+  const STATUS_COLOR = {open:'red', in_progress:'yellow', resolved:'green', closed:'gray'};
+  const STATUS_LABEL = {open:'OPEN', in_progress:'IN PROGRESS', resolved:'RESOLVED', closed:'CLOSED'};
+
+  document.getElementById('tickets-list').innerHTML = list.length ? list.map(t => `
+    <div class="card" style="margin-bottom:16px;border:1.5px solid ${t.status==='open'?'#fca5a5':t.status==='resolved'?'#86efac':'var(--border)'}">
+      <!-- Ticket Header -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;padding:18px 20px;border-bottom:1px solid var(--border)">
+        <div>
+          <div style="font-size:16px;font-weight:800;color:var(--text-1);margin-bottom:4px">#${t.id} — ${t.subject||'No subject'}</div>
+          <div style="font-size:12px;color:var(--text-2);font-weight:500">
+            From: <strong>${t.name||'Customer'}</strong> · ${t.email||'—'} · ${t.phone||'—'} · ${new Date(t.created_at).toLocaleDateString('en-IN')}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
+          <span class="badge badge-${t.priority==='high'?'red':'blue'}">${(t.priority||'normal').toUpperCase()}</span>
+          <span class="badge badge-${STATUS_COLOR[t.status]||'gray'}">${STATUS_LABEL[t.status]||(t.status||'OPEN').toUpperCase()}</span>
+        </div>
+      </div>
+
+      <!-- Conversation Thread -->
+      <div style="padding:16px 20px;background:#f9f7f4;border-bottom:1px solid var(--border);max-height:300px;overflow-y:auto">
+        <div style="font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">💬 Conversation</div>
+        ${(() => {
+          let msgs = [];
+          try { msgs = JSON.parse(t.messages || '[]'); } catch(e) {}
+          if (!msgs.length) {
+            if (t.message) msgs.push({ from:'customer', text:t.message, time:t.created_at });
+            if (t.reply) msgs.push({ from:'admin', text:t.reply, time:t.updated_at });
+          }
+          return msgs.map(m => m.from === 'customer' ?
+            '<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><div style="max-width:75%;background:white;border:1.5px solid #fca5a5;border-radius:12px 12px 4px 12px;padding:8px 12px"><div style="font-size:10px;font-weight:700;color:#dc2626;margin-bottom:3px">CUSTOMER · ' + new Date(m.time).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) + '</div><div style="font-size:13px;color:#1a1512;line-height:1.6">' + m.text + '</div></div></div>' :
+            '<div style="display:flex;justify-content:flex-start;margin-bottom:8px;gap:6px"><div style="width:24px;height:24px;background:#16a34a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">🪔</div><div style="max-width:75%;background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px 12px 12px 4px;padding:8px 12px"><div style="font-size:10px;font-weight:700;color:#16a34a;margin-bottom:3px">YOU · ' + new Date(m.time).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) + '</div><div style="font-size:13px;color:#1a1512;line-height:1.6">' + m.text + '</div></div></div>'
+          ).join('') || '<p style="color:var(--text-2);font-size:13px">No messages yet</p>';
+        })()}
+      </div>
+
+      <!-- Actions -->
+      <div style="padding:14px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        ${t.status==='resolved' || t.status==='closed'
+          ? `<button class="btn btn-primary btn-sm" disabled title="Ticket is resolved" style="opacity:0.5;cursor:not-allowed">✏️ Reply & Update</button>`
+          : `<button class="btn btn-primary btn-sm" onclick="openTicketReply(${t.id},'${t.status||'open'}','${t.priority||'normal'}')">✏️ Reply & Update</button>`}
+        ${(() => {
+          const isClosed = t.status==='resolved' || t.status==='closed';
+          if (isClosed) {
+            return `<button class="btn btn-outline btn-sm" disabled title="Ticket is resolved" style="opacity:0.5;cursor:not-allowed">📧 Email Customer</button>
+              ${t.phone?`<button class="btn btn-outline btn-sm" disabled title="Ticket is resolved" style="opacity:0.5;cursor:not-allowed">📞 Call</button>`:''}`;
+          }
+          return `${t.email ? `<a href="mailto:${t.email}?subject=Re: ${encodeURIComponent(t.subject||'Your Support Ticket')}&body=Hello ${encodeURIComponent(t.name||'')},%0A%0A" class="btn btn-outline btn-sm">📧 Email Customer</a>` : '<span style="font-size:12px;color:var(--text-2)">No email on file</span>'}
+            ${t.phone ? `<a href="tel:${t.phone}" class="btn btn-outline btn-sm">📞 Call</a>` : ''}`;
+        })()}
+        ${t.status !== 'resolved' && t.status !== 'closed' ? `
+        <button class="btn btn-sm" style="background:#16a34a;color:white;margin-left:auto" onclick="quickResolve(${t.id})">✅ Mark Resolved</button>` : ''}
+      </div>
+    </div>`).join('') : '<div class="empty-state" style="padding:40px"><span class="empty-icon">🎫</span><div class="empty-text">No tickets found</div></div>';
+}
+
+// Opens the reply modal and pre-fills current status/priority
+function openTicketReply(id, status, priority) {
+  document.getElementById('tm-id').value = id;
+  document.getElementById('tm-status').value = status || 'open';
+  document.getElementById('tm-priority').value = priority || 'normal';
+  document.getElementById('tm-reply').value = '';
+  // Find existing reply from loaded tickets and pre-fill
+  const ticket = allTickets.find(t => t.id === id);
+  if (ticket && ticket.reply) document.getElementById('tm-reply').value = ticket.reply;
+  document.getElementById('ticket-modal').classList.add('open');
+}
+
+async function quickResolve(id) {
+  // Fetch current ticket to preserve existing reply
+  const ticket = allTickets.find(t => t.id === id);
+  const d = await api('/admin/tickets/'+id, 'PUT', {
+    status: 'resolved',
+    priority: ticket?.priority || 'normal',
+    reply: ticket?.reply || ''
+  });
+  if (d.success) { showToast('✅ Ticket marked as resolved'); loadTickets(); }
+}
+
+
+async function saveTicket(){
+  const id       = document.getElementById('tm-id').value;
+  const status   = document.getElementById('tm-status').value;
+  const priority = document.getElementById('tm-priority').value;
+  const reply    = document.getElementById('tm-reply').value.trim();
+  if (!id) { showToast('❌ No ticket selected'); return; }
+  const d = await api('/admin/tickets/'+id, 'PUT', { status, priority, reply });
+  if (d.success) {
+    showToast(reply ? '✅ Reply saved & email sent to customer!' : '✅ Ticket status updated');
+    closeM('ticket-modal');
+    loadTickets();
+  } else {
+    showToast('❌ ' + (d.error || 'Update failed'));
+  }
+}
+
+// ── COUPONS ──
+async function loadCoupons(){const cps=await api('/admin/coupons-list');document.getElementById('cp-body').innerHTML=cps.length?cps.map(c=>`<tr><td><span class="coupon-code">${c.code}</span></td><td>${c.discount_type==='percent'?'Percentage':'Flat Amount'}</td><td><strong>${c.discount_type==='percent'?c.discount_value+'%':'₹'+c.discount_value}</strong></td><td>${c.min_order>0?'₹'+c.min_order:'No minimum'}</td><td class="text-muted">${c.description||'—'}</td><td><span class="badge ${c.is_active?'badge-green':'badge-gray'}">${c.is_active?'Active':'Inactive'}</span></td><td style="display:flex;gap:6px"><button class="btn btn-sm btn-outline" onclick='editCoupon(${JSON.stringify(c)})'>Edit</button><button class="btn btn-sm btn-outline" onclick="toggleCoupon(${c.id},${c.is_active?0:1})">${c.is_active?'Disable':'Enable'}</button><button class="btn btn-sm btn-danger" onclick="delCoupon(${c.id})">Delete</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty-state">No coupons</td></tr>';}
+function editCoupon(c){
+  document.getElementById('cp-id').value = c.id;
+  document.getElementById('cp-code').value = c.code || '';
+  document.getElementById('cp-type').value = c.discount_type || 'percent';
+  document.getElementById('cp-val').value = c.discount_value || '';
+  document.getElementById('cp-min').value = c.min_order || '';
+  document.getElementById('cp-desc').value = c.description || '';
+  document.getElementById('cp-form-title').textContent = 'Edit Coupon: ' + c.code;
+  document.getElementById('cp-save-btn').textContent = '💾 Save Changes';
+  document.getElementById('cp-clear-btn').style.display = 'inline-block';
+  window.scrollTo(0,0);
+}
+function clearCouponForm(){
+  document.getElementById('cp-id').value = '';
+  ['cp-code','cp-val','cp-min','cp-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cp-type').value = 'percent';
+  document.getElementById('cp-form-title').textContent = 'Create Coupon';
+  document.getElementById('cp-save-btn').textContent = '🎟️ Create Coupon';
+  document.getElementById('cp-clear-btn').style.display = 'none';
+}
+async function createCoupon(){
+  const id = document.getElementById('cp-id').value;
+  const body = {
+    code: document.getElementById('cp-code').value,
+    discount_type: document.getElementById('cp-type').value,
+    discount_value: parseFloat(document.getElementById('cp-val').value),
+    min_order: parseFloat(document.getElementById('cp-min').value) || 0,
+    description: document.getElementById('cp-desc').value,
+    is_active: 1
+  };
+  if (!body.code || !body.discount_value) { showToast('⚠️ Code and value required'); return; }
+  const d = id ? await api('/admin/coupons/'+id, 'PUT', body) : await api('/admin/coupons', 'POST', body);
+  if (d.success) {
+    showToast(id ? '✅ Coupon updated!' : '✅ Coupon created!');
+    clearCouponForm();
+    loadCoupons();
+  } else showToast('❌ ' + d.error);
+}
+async function toggleCoupon(id,val){
+  // Fetch the coupon first, then update with full data to avoid nulling other fields
+  const cps=await api('/admin/coupons-list');
+  const c=cps.find(x=>x.id===id);
+  if(!c){showToast('❌ Coupon not found');return;}
+  await api('/admin/coupons/'+id,'PUT',{code:c.code,discount_type:c.discount_type,discount_value:c.discount_value,min_order:c.min_order,is_active:val});
+  showToast('✅ Updated');loadCoupons();
+}
+async function delCoupon(id){if(!confirm('Delete?'))return;await api('/admin/coupons/'+id,'DELETE');showToast('✅ Deleted');loadCoupons();}
+
+// ── BANNERS ──
+async function loadBanners(){const bans=await api('/admin/banners/all');document.getElementById('ban-body').innerHTML=bans.length?bans.map(b=>`<tr><td>${b.position}</td><td style="font-size:24px">${b.emoji||'🍬'}</td><td><strong>${b.title}</strong><br><span class="text-muted">${b.subtitle||''}</span></td><td class="text-muted">${b.cta_text||''}</td><td class="text-muted" style="font-size:12px">${b.cta_link||''}</td><td><span class="badge ${b.is_active?'badge-green':'badge-gray'}">${b.is_active?'Active':'Hidden'}</span></td><td style="display:flex;gap:6px"><button class="btn btn-sm btn-outline" onclick='editBanner(${JSON.stringify(b)})'>Edit</button><button class="btn btn-sm btn-outline" onclick="toggleBan(${b.id},${b.is_active?0:1})">${b.is_active?'Hide':'Show'}</button><button class="btn btn-sm btn-danger" onclick="delBan(${b.id})">Del</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty-state">No banners</td></tr>';}
+function editBanner(b){document.getElementById('ban-id').value=b.id;document.getElementById('ban-title').value=b.title||'';document.getElementById('ban-sub').value=b.subtitle||'';document.getElementById('ban-badge').value=b.badge||'';document.getElementById('ban-cta').value=b.cta_text||'';document.getElementById('ban-link').value=b.cta_link||'';document.getElementById('ban-emoji').value=b.emoji||'🍬';document.getElementById('ban-bg').value=b.bg_color||'slide-1';document.getElementById('ban-pos').value=b.position||0;document.getElementById('ban-image').value=b.image||'';if(b.image){document.getElementById('ban-image-preview').style.display='block';document.getElementById('ban-image-preview-img').src=b.image;}else{document.getElementById('ban-image-preview').style.display='none';}document.getElementById('ban-form-title').textContent='Edit Banner';window.scrollTo(0,0);}
+function clearBannerForm(){document.getElementById('ban-id').value='';['ban-title','ban-sub','ban-badge','ban-cta','ban-link','ban-emoji','ban-pos','ban-image'].forEach(id=>document.getElementById(id).value='');document.getElementById('ban-image-preview').style.display='none';document.getElementById('ban-form-title').textContent='Add Banner';}
+async function uploadBannerImage(file){
+  if(!file) return;
+  const btn = document.getElementById('ban-image-btn');
+  btn.textContent = '⏳ Uploading...'; btn.disabled = true;
+  const fd = new FormData(); fd.append('image', file);
+  try {
+    const res = await fetch('/api/upload/banner-image', { method:'POST', headers:{'Authorization':'Bearer '+Auth.getToken()}, body:fd });
+    const d = await res.json();
+    if (d.success) {
+      document.getElementById('ban-image').value = d.imageUrl;
+      document.getElementById('ban-image-preview').style.display = 'block';
+      document.getElementById('ban-image-preview-img').src = d.imageUrl;
+      showToast('✅ Banner photo uploaded');
+    } else showToast('❌ '+(d.error||'Upload failed'));
+  } catch(e) { showToast('❌ Upload failed: '+e.message); }
+  btn.textContent = '📤 Upload Banner Photo'; btn.disabled = false;
+}
+function removeBannerImage(){document.getElementById('ban-image').value='';document.getElementById('ban-image-preview').style.display='none';}
+async function saveBanner(){const id=document.getElementById('ban-id').value;const body={title:document.getElementById('ban-title').value,subtitle:document.getElementById('ban-sub').value,badge:document.getElementById('ban-badge').value,cta_text:document.getElementById('ban-cta').value,cta_link:document.getElementById('ban-link').value,emoji:document.getElementById('ban-emoji').value||'🍬',bg_color:document.getElementById('ban-bg').value,image:document.getElementById('ban-image').value||'',position:parseInt(document.getElementById('ban-pos').value)||0,is_active:1};if(!body.title){showToast('⚠️ Title required');return;}const d=id?await api('/admin/banners/'+id,'PUT',body):await api('/admin/banners','POST',body);if(d.success){showToast('✅ Saved!');clearBannerForm();loadBanners();}else showToast('❌ '+d.error);}
+async function toggleBan(id,val){
+  const bans=await api('/admin/banners/all');
+  const b=bans.find(x=>x.id===id);
+  if(!b){showToast('❌ Banner not found');return;}
+  await api('/admin/banners/'+id,'PUT',{...b,is_active:val});
+  showToast('✅ Updated');loadBanners();
+}
+async function delBan(id){if(!confirm('Delete?'))return;await api('/admin/banners/'+id,'DELETE');showToast('✅ Deleted');loadBanners();}
+
+// ── SHIPPING ──
+async function loadShipping(){const ms=await api('/admin/shipping/all');document.getElementById('sh-body').innerHTML=ms.length?ms.map(m=>`<tr><td><strong>${m.name}</strong></td><td>${m.price===0?'<span class="badge badge-green">FREE</span>':'₹'+m.price}</td><td>${m.free_above>0?'Above ₹'+m.free_above:'—'}</td><td>${m.min_days}-${m.max_days} days</td><td><span class="badge ${m.is_active?'badge-green':'badge-gray'}">${m.is_active?'Active':'Inactive'}</span></td><td><button class="btn btn-sm btn-outline" onclick='editShipping(${JSON.stringify(m)})'>Edit</button> <button class="btn btn-sm btn-outline" onclick="toggleShip(${m.id},${m.is_active?0:1})">${m.is_active?'Disable':'Enable'}</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty-state">No methods</td></tr>';}
+async function addShipping(){
+  const id = document.getElementById('sh-id').value;
+  const body = {
+    name: document.getElementById('sh-name').value,
+    price: parseFloat(document.getElementById('sh-price').value) || 0,
+    free_above: parseFloat(document.getElementById('sh-free').value) || 0,
+    min_days: parseInt(document.getElementById('sh-min').value) || 1,
+    max_days: parseInt(document.getElementById('sh-max').value) || 3,
+    description: document.getElementById('sh-desc').value,
+    is_active: 1
+  };
+  if (!body.name) { showToast('⚠️ Name required'); return; }
+  const d = id ? await api('/admin/shipping/'+id, 'PUT', body) : await api('/admin/shipping', 'POST', body);
+  if (d.success) {
+    showToast(id ? '✅ Method updated!' : '✅ Added!');
+    clearShippingForm();
+    loadShipping();
+  } else showToast('❌ ' + d.error);
+}
+function editShipping(m){
+  document.getElementById('sh-id').value = m.id;
+  document.getElementById('sh-name').value = m.name || '';
+  document.getElementById('sh-price').value = m.price || '';
+  document.getElementById('sh-free').value = m.free_above || '';
+  document.getElementById('sh-min').value = m.min_days || '';
+  document.getElementById('sh-max').value = m.max_days || '';
+  document.getElementById('sh-desc').value = m.description || '';
+  document.getElementById('sh-form-title').textContent = 'Edit: ' + m.name;
+  document.getElementById('sh-save-btn').textContent = '💾 Save Changes';
+  document.getElementById('sh-clear-btn').style.display = 'inline-block';
+  window.scrollTo(0,0);
+}
+function clearShippingForm(){
+  document.getElementById('sh-id').value = '';
+  ['sh-name','sh-price','sh-free','sh-min','sh-max','sh-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('sh-form-title').textContent = 'Add Method';
+  document.getElementById('sh-save-btn').textContent = '+ Add Method';
+  document.getElementById('sh-clear-btn').style.display = 'none';
+}
+async function toggleShip(id,val){
+  const ms=await api('/admin/shipping/all');
+  const m=ms.find(x=>x.id===id);
+  if(!m){showToast('❌ Not found');return;}
+  await api('/admin/shipping/'+id,'PUT',{...m,is_active:val});
+  showToast('✅ Updated');loadShipping();
+}
+
+// ── ZONES ──
+async function loadZones(){const res=await api('/delivery/zones');allZones=res;renderZones();}
+function renderZones(){const q=(document.getElementById('z-search')?.value||'').toLowerCase();const zones=q?allZones.filter(z=>(z.area||z.area_name||'').toLowerCase().includes(q)||(z.pincode||'').includes(q)):allZones;document.getElementById('z-body').innerHTML=zones.length?zones.map(z=>`<tr><td><strong>${z.pincode}</strong></td><td>${z.area||z.area_name||'—'}</td><td>${z.state||'—'}</td><td>${z.delivery_time||z.delivery_charge||'—'}</td><td>${z.min_order>0?'₹'+z.min_order:'Free always'}</td><td>${z.delivery_fee>0?'₹'+z.delivery_fee:'Free'}</td><td><span class="badge ${z.is_active?'badge-green':'badge-gray'}">${z.is_active?'Active':'Inactive'}</span></td><td><button class="btn btn-sm btn-outline" onclick='editZone(${JSON.stringify(z)})'>Edit</button> <button class="btn btn-sm btn-danger" onclick="delZone(${z.id})">Remove</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty-state">No zones</td></tr>';}
+function filterZones(){renderZones();}
+async function addZone(){
+  const id = document.getElementById('z-id').value;
+  const body = {
+    pincode: document.getElementById('z-pin').value,
+    area: document.getElementById('z-area').value,
+    state: document.getElementById('z-state').value,
+    delivery_time: document.getElementById('z-time').value || '2-4 hours',
+    min_order: parseFloat(document.getElementById('z-min').value) || 0,
+    delivery_fee: parseFloat(document.getElementById('z-fee').value) || 0,
+    is_active: 1
+  };
+  const d = id ? await api('/delivery/zones/'+id, 'PUT', body) : await api('/delivery/zones', 'POST', body);
+  if (d.success) {
+    showToast(id ? '✅ Zone updated!' : '✅ Added!');
+    clearZoneForm();
+    loadZones();
+  } else showToast('❌ ' + d.error);
+}
+function editZone(z){
+  document.getElementById('z-id').value = z.id;
+  document.getElementById('z-pin').value = z.pincode;
+  document.getElementById('z-pin').disabled = true; // pincode can't be changed once created
+  document.getElementById('z-area').value = z.area || z.area_name || '';
+  document.getElementById('z-state').value = z.state || '';
+  document.getElementById('z-time').value = z.delivery_time || z.delivery_charge || '';
+  document.getElementById('z-min').value = z.min_order || '';
+  document.getElementById('z-fee').value = z.delivery_fee || '';
+  document.getElementById('z-form-title').textContent = 'Edit Zone: ' + z.pincode;
+  document.getElementById('z-save-btn').textContent = '💾 Save Changes';
+  document.getElementById('z-clear-btn').style.display = 'inline-block';
+  window.scrollTo(0,0);
+}
+function clearZoneForm(){
+  document.getElementById('z-id').value = '';
+  ['z-pin','z-area','z-state','z-time','z-min','z-fee'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('z-pin').disabled = false;
+  document.getElementById('z-form-title').textContent = 'Add Zone';
+  document.getElementById('z-save-btn').textContent = '+ Add Zone';
+  document.getElementById('z-clear-btn').style.display = 'none';
+}
+async function delZone(id){if(!confirm('Remove?'))return;await api('/delivery/zones/'+id,'DELETE');showToast('✅ Removed');loadZones();}
+
+// ── BACKUPS ──
+async function loadBackups(){
+  const d = await api('/backups');
+  const statusEl = document.getElementById('backup-drive-status');
+  if (statusEl) statusEl.textContent = d.driveEnabled ? '☁️ Google Drive sync: Enabled' : '💽 Local backups only — Google Drive not configured (see backup.js)';
+  const rows = (d.backups||[]);
+  document.getElementById('backups-body').innerHTML = rows.length ? rows.map(b => `
+    <tr>
+      <td style="font-family:monospace;font-size:12px">${b.filename}</td>
+      <td class="text-muted">${new Date(b.createdAt).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td>
+      <td class="text-muted">${b.sizeLabel}</td>
+      <td><button class="btn btn-sm btn-outline" onclick="downloadBackup('${b.filename}')">⬇️ Download</button></td>
+    </tr>`).join('') : '<tr><td colspan="4" class="empty-state">No backups yet — the first automatic backup runs shortly after the server starts, or click "Run Backup Now" above.</td></tr>';
+  loadSummarySettings();
+}
+async function loadSummarySettings(){
+  const d = await api('/admin/settings');
+  const s = d.settings || {};
+  document.getElementById('summary_daily_enabled').checked = (s.summary_daily_enabled ?? '1') === '1';
+  document.getElementById('summary_weekly_enabled').checked = (s.summary_weekly_enabled ?? '1') === '1';
+  document.getElementById('summary_time').value = s.summary_time || '08:00';
+  document.getElementById('summary_recipient').value = s.summary_recipient || '';
+}
+async function saveSummarySettings(){
+  const d = await api('/admin/settings','PUT',{
+    summary_daily_enabled: document.getElementById('summary_daily_enabled').checked ? '1' : '0',
+    summary_weekly_enabled: document.getElementById('summary_weekly_enabled').checked ? '1' : '0',
+    summary_time: document.getElementById('summary_time').value || '08:00',
+    summary_recipient: document.getElementById('summary_recipient').value.trim()
+  });
+  if (d.success) showToast('✅ Report settings saved');
+  else showToast('❌ '+(d.error||'Failed to save'));
+}
+async function downloadBackup(filename){
+  try {
+    const res = await fetch('/api/backups/download/' + encodeURIComponent(filename), { headers: { 'Authorization': 'Bearer ' + Auth.getToken() } });
+    if (!res.ok) { showToast('❌ Download failed'); return; }
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    window.URL.revokeObjectURL(url);
+  } catch(e) { showToast('❌ Download failed: ' + e.message); }
+}
+async function runBackupNow(){
+  const btn = document.getElementById('backup-run-btn');
+  btn.textContent = '⏳ Running...'; btn.disabled = true;
+  const d = await api('/backups/run','POST');
+  btn.textContent = '💾 Run Backup Now'; btn.disabled = false;
+  if (d.success) { showToast('✅ Backup complete'); loadBackups(); }
+  else showToast('❌ '+(d.error||'Backup failed'));
+}
+
+// ── FAQs ──
+async function loadFaqs(){const faqs=await api('/admin/faqs/all');document.getElementById('faq-body').innerHTML=faqs.length?faqs.map(f=>`<tr><td>${f.position}</td><td style="font-size:13px"><strong>${f.question}</strong></td><td><span class="badge badge-blue">${f.category}</span></td><td><span class="badge ${f.is_active?'badge-green':'badge-gray'}">${f.is_active?'Active':'Hidden'}</span></td><td style="display:flex;gap:6px"><button class="btn btn-sm btn-outline" onclick='editFaq(${JSON.stringify(f)})'>Edit</button><button class="btn btn-sm ${f.is_active?'btn-danger':'btn-outline'}" onclick="delFaq(${f.id},${f.is_active})">${f.is_active?'Hide':'Show'}</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty-state">No FAQs</td></tr>';}
+function editFaq(f){document.getElementById('faq-id').value=f.id;document.getElementById('faq-q').value=f.question;document.getElementById('faq-a').value=f.answer;document.getElementById('faq-cat').value=f.category||'general';document.getElementById('faq-form-title').textContent='Edit FAQ';window.scrollTo(0,0);}
+function clearFaqForm(){document.getElementById('faq-id').value='';document.getElementById('faq-q').value='';document.getElementById('faq-a').value='';document.getElementById('faq-form-title').textContent='Add FAQ';}
+async function saveFaq(){const id=document.getElementById('faq-id').value;const body={question:document.getElementById('faq-q').value,answer:document.getElementById('faq-a').value,category:document.getElementById('faq-cat').value};if(!body.question||!body.answer){showToast('⚠️ Fill required fields');return;}const d=id?await api('/admin/faqs/'+id,'PUT',body):await api('/admin/faqs','POST',body);if(d.success){showToast('✅ Saved!');clearFaqForm();loadFaqs();}else showToast('❌ '+d.error);}
+async function delFaq(id,isActive){const d=await api('/admin/faqs/'+id,'PUT',{is_active:isActive?0:1});if(d.success){showToast(isActive?'✅ FAQ hidden':'✅ FAQ shown');loadFaqs();}else showToast('❌ '+d.error);}
+
+// ── MESSAGES ──
+async function loadMessages(){const ms=await api('/users/contacts');document.getElementById('msg-list').innerHTML=ms.length?ms.map(m=>`<div class="card" style="margin-bottom:12px"><div class="card-header"><div><div class="card-title">${m.name||'Customer'}</div><div class="card-subtitle">${m.email||''} · ${m.phone||''} · ${new Date(m.created_at).toLocaleDateString('en-IN')}</div></div><div style="display:flex;gap:6px">${m.email?`<a href="mailto:${m.email}?subject=Re: Your enquiry" class="btn btn-sm btn-outline">📧 Reply</a>`:''}</div></div><div class="card-body"><p style="font-size:14px;color:var(--text-2);font-weight:500;line-height:1.7">${m.message||''}</p></div></div>`).join(''):'<div class="empty-state" style="padding:40px"><span class="empty-icon">💬</span><div class="empty-text">No messages yet</div></div>';}
+
+// ── STAFF ──
+async function loadStaff() {
+  const st = await api('/admin/staff');
+  if (!Array.isArray(st)) { showToast('❌ Failed to load staff'); return; }
+  document.getElementById('st-body').innerHTML = st.length ? st.map(s => `
+    <tr>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.email}</td>
+      <td><span class="badge badge-${s.role==='admin'?'red':s.role==='manager'?'blue':'gray'}">${s.role}</span></td>
+      <td><span class="badge ${s.is_active?'badge-green':'badge-gray'}">${s.is_active?'Active':'Inactive'}</span></td>
+      <td class="text-muted">${new Date(s.created_at).toLocaleDateString('en-IN')}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-sm btn-outline" onclick="editStaff(${s.id},'${s.name.replace(/'/g,"\\'")}','${s.role}')">✏️ Edit</button>
+        <button class="btn btn-sm btn-outline" onclick="toggleStaff(${s.id},'${s.name.replace(/'/g,"\\'")}','${s.role}',${s.is_active?0:1})">${s.is_active?'Disable':'Enable'}</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteStaff(${s.id},'${s.name.replace(/'/g,"\\'")}')">🗑️ Remove</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="6" class="empty-state">No staff added yet</td></tr>';
+}
+
+async function addStaff() {
+  const name  = document.getElementById('st-name').value.trim();
+  const email = document.getElementById('st-email').value.trim();
+  const pass  = document.getElementById('st-pass').value;
+  const role  = document.getElementById('st-role').value;
+  if (!name)  { showToast('❌ Name is required'); return; }
+  if (!email) { showToast('❌ Email is required'); return; }
+  if (!pass || pass.length < 6) { showToast('❌ Password must be at least 6 characters'); return; }
+  const d = await api('/admin/staff', 'POST', { name, email, password: pass, role });
+  if (d.success) {
+    showToast('✅ Staff member added!');
+    loadStaff();
+    ['st-name','st-email','st-pass'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('st-role').value = 'staff';
+  } else {
+    showToast('❌ ' + (d.error || 'Failed to add staff'));
+  }
+}
+
+// Toggle enable/disable — send full data so name/role are NOT wiped
+async function toggleStaff(id, name, role, newActiveVal) {
+  const d = await api('/admin/staff/' + id, 'PUT', { name, role, is_active: newActiveVal });
+  if (d.success) { showToast('✅ Staff status updated'); loadStaff(); }
+  else showToast('❌ ' + (d.error || 'Update failed'));
+}
+
+// Edit name and role inline via prompt
+async function editStaff(id, currentName, currentRole) {
+  const name = window.prompt('Edit staff name:', currentName);
+  if (name === null) return; // cancelled
+  if (!name.trim()) { showToast('❌ Name cannot be empty'); return; }
+  const roles = ['staff', 'manager', 'admin'];
+  const roleChoice = window.prompt(`Edit role (staff / manager / admin):\nCurrent: ${currentRole}`, currentRole);
+  if (roleChoice === null) return;
+  if (!roles.includes(roleChoice.trim())) { showToast('❌ Invalid role. Use: staff, manager, or admin'); return; }
+  const d = await api('/admin/staff/' + id, 'PUT', { name: name.trim(), role: roleChoice.trim(), is_active: 1 });
+  if (d.success) { showToast('✅ Staff updated!'); loadStaff(); }
+  else showToast('❌ ' + (d.error || 'Update failed'));
+}
+
+async function deleteStaff(id, name) {
+  if (!window.confirm(`Remove staff member "${name}"?\nThey will no longer be able to log in.`)) return;
+  const d = await api('/admin/staff/' + id, 'DELETE');
+  if (d.success) { showToast('✅ Staff member removed'); loadStaff(); }
+  else showToast('❌ ' + (d.error || 'Delete failed'));
+}
+
+// ── MODAL HELPERS ──
+function openM(id){document.getElementById(id)?.classList.add('open');}
+function closeM(id){document.getElementById(id)?.classList.remove('open');}
+
+function showToast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t);}t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+// ── SITE SETTINGS ──────────────────────────────────────────
+function setBg(color) {
+  document.getElementById('announcement_bg').value = color;
+  document.getElementById('announcement_bg_hex').value = color;
+  updateAnnouncementPreview();
+}
+
+async function loadSettings() {
+  const d = await api('/admin/settings');
+  if (!d || !d.settings) {
+    const sec = document.getElementById('sec-site_settings');
+    if (sec) {
+      const existing = sec.querySelector('.settings-error');
+      if (!existing) {
+        const errDiv = document.createElement('div');
+        errDiv.className = 'settings-error alert alert-warning';
+        errDiv.style.margin = '20px';
+        errDiv.innerHTML = '⚠️ Could not load settings. Error: ' + (d && d.error ? d.error : 'Unknown') + '<br><button class="btn btn-sm btn-primary" style="margin-top:8px" onclick="loadSettings()">🔄 Retry</button>';
+        sec.prepend(errDiv);
+      }
+    }
+    return;
+  }
+  const s = d.settings;
+
+  // Announcement
+  const annEnabled = s.announcement_enabled == 1 || s.announcement_enabled === '1';
+  document.getElementById('announcement_enabled').checked = annEnabled;
+  document.getElementById('announcement_text').value = s.announcement_text || '';
+  document.getElementById('announcement_bg').value = s.announcement_bg || '#8B1A1A';
+  document.getElementById('announcement_bg_hex').value = s.announcement_bg || '#8B1A1A';
+  updateToggle('announcement_enabled', 'announcement-toggle', 'announcement-thumb');
+
+  // Popup
+  const popEnabled = s.popup_enabled === '1';
+  document.getElementById('popup_enabled').checked = popEnabled;
+  updateToggle('popup_enabled', 'popup-toggle', 'popup-thumb');
+
+  ['popup_title','popup_left_title','popup_left_desc','popup_left_btn','popup_left_link',
+   'popup_right_title','popup_right_desc','popup_right_btn','popup_right_link',
+   'special_offer_badge','special_offer_title','special_offer_desc',
+   'special_offer_btn1','special_offer_btn1_link','special_offer_btn2','special_offer_btn2_link'].forEach(key => {
+    const el = document.getElementById(key);
+    if (el && s[key]) el.value = s[key];
+  });
+
+  // Special offer toggle
+  const offerEnabled = s.special_offer_enabled == 1 || s.special_offer_enabled === '1';
+  document.getElementById('special_offer_enabled').checked = offerEnabled;
+  updateToggle('special_offer_enabled', 'offer-toggle', 'offer-thumb');
+
+  updateAnnouncementPreview();
+}
+
+// Toggle: flip checkbox state and update visual
+function toggleCheck(checkId, toggleId, thumbId) {
+  const cb = document.getElementById(checkId);
+  cb.checked = !cb.checked;
+  updateToggle(checkId, toggleId, thumbId);
+}
+
+function updateToggle(checkId, toggleId, thumbId) {
+  const checked = document.getElementById(checkId).checked;
+  const toggle = document.getElementById(toggleId);
+  const thumb = document.getElementById(thumbId);
+  if (!toggle || !thumb) return;
+  toggle.style.background = checked ? '#22c55e' : '#ccc';
+  thumb.style.transform = checked ? 'translateX(24px)' : 'translateX(0)';
+}
+
+function togglePreview() {
+  updateToggle('announcement_enabled', 'announcement-toggle', 'announcement-thumb');
+  updateAnnouncementPreview();
+}
+
+function updateAnnouncementPreview() {
+  const text = document.getElementById('announcement_text')?.value || '';
+  const bg = document.getElementById('announcement_bg')?.value || '#8B1A1A';
+  const hex = document.getElementById('announcement_bg_hex');
+  if (hex) hex.value = bg;
+  const preview = document.getElementById('announcement-preview');
+  if (preview) {
+    preview.style.background = bg;
+    preview.textContent = text || 'Your announcement text here';
+  }
+}
+
+async function saveSettings() {
+  const settings = {
+    announcement_enabled: document.getElementById('announcement_enabled').checked ? '1' : '0',
+    announcement_text: document.getElementById('announcement_text').value,
+    announcement_bg: document.getElementById('announcement_bg').value,
+    popup_enabled: document.getElementById('popup_enabled').checked ? '1' : '0',
+    popup_title: document.getElementById('popup_title').value,
+    popup_left_title: document.getElementById('popup_left_title').value,
+    popup_left_desc: document.getElementById('popup_left_desc').value,
+    popup_left_btn: document.getElementById('popup_left_btn').value,
+    popup_left_link: document.getElementById('popup_left_link').value,
+    popup_right_title: document.getElementById('popup_right_title').value,
+    popup_right_desc: document.getElementById('popup_right_desc').value,
+    popup_right_btn: document.getElementById('popup_right_btn').value,
+    popup_right_link: document.getElementById('popup_right_link').value,
+    special_offer_enabled: document.getElementById('special_offer_enabled').checked ? '1' : '0',
+    special_offer_badge: document.getElementById('special_offer_badge').value,
+    special_offer_title: document.getElementById('special_offer_title').value,
+    special_offer_desc: document.getElementById('special_offer_desc').value,
+    special_offer_btn1: document.getElementById('special_offer_btn1').value,
+    special_offer_btn1_link: document.getElementById('special_offer_btn1_link').value,
+    special_offer_btn2: document.getElementById('special_offer_btn2').value,
+    special_offer_btn2_link: document.getElementById('special_offer_btn2_link').value,
+  };
+
+  const d = await api('/admin/settings', 'PUT', settings);
+  if (d.success) {
+    showToast('✅ Settings saved! Changes live on site immediately.');
+    // Update toggles visually
+    updateToggle('announcement_enabled', 'announcement-toggle', 'announcement-thumb');
+    updateToggle('popup_enabled', 'popup-toggle', 'popup-thumb');
+    updateToggle('special_offer_enabled', 'offer-toggle', 'offer-thumb');
+  } else {
+    showToast('❌ ' + (d.error || 'Save failed'));
+  }
+}
+
+// Listen for toggle checkbox changes
+// Toggle change listeners (kept for keyboard/accessibility)
+document.addEventListener('change', function(e) {
+  if (e.target.id === 'announcement_enabled') { updateToggle('announcement_enabled', 'announcement-toggle', 'announcement-thumb'); updateAnnouncementPreview(); }
+  if (e.target.id === 'popup_enabled') updateToggle('popup_enabled', 'popup-toggle', 'popup-thumb');
+  if (e.target.id === 'special_offer_enabled') updateToggle('special_offer_enabled', 'offer-toggle', 'offer-thumb');
+});
+
+</script>
+
+<!-- ORDER DETAIL DRAWER -->
+<div class="drawer-overlay" id="order-detail-drawer" onclick="if(event.target===this)closeD('order-detail-drawer')">
+  <div class="drawer-box" id="order-drawer-content"></div>
+</div>
+
+<!-- SHIP ORDER MODAL -->
+<div class="modal-overlay" id="ship-modal" onclick="if(event.target===this)closeM('ship-modal')">
+  <div class="modal-box" style="max-width:460px">
+    <button class="modal-close" onclick="closeM('ship-modal')">×</button>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <div style="width:44px;height:44px;background:linear-gradient(135deg,#0ea5e9,#0284c7);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px">🚚</div>
+      <div>
+        <h3 style="font-family:'Cormorant Garamath',serif;font-size:20px;font-weight:700;color:var(--text-dark);margin:0">Ship Order</h3>
+        <p style="font-size:13px;color:var(--text-2);margin:2px 0 0">Add tracking details for the customer</p>
+      </div>
+    </div>
+    <input type="hidden" id="ship-order-id"/>
+    <input type="hidden" id="ship-status"/>
+    <div class="form-row" style="margin-bottom:14px">
+      <label class="form-label">Tracking Number</label>
+      <input id="ship-tracking" placeholder="e.g. DTDC123456789" class="form-input"/>
+    </div>
+    <div class="form-row" style="margin-bottom:20px">
+      <label class="form-label">Courier / Delivery Partner</label>
+      <select id="ship-courier" class="form-input">
+        <option value="">-- Select Courier --</option>
+        <option>DTDC</option>
+        <option>Blue Dart</option>
+        <option>Delhivery</option>
+        <option>Ekart</option>
+        <option>Shadowfax</option>
+        <option>Xpressbees</option>
+        <option>India Post</option>
+        <option>Own Delivery</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" style="flex:1" onclick="saveShipment()">🚚 Mark as Shipped</button>
+      <button class="btn btn-outline" onclick="closeM('ship-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

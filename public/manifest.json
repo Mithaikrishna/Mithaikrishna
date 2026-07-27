@@ -1,0 +1,22 @@
+{
+  "name": "MithaiKrishna – Pure Ghee Sweets",
+  "short_name": "MithaiKrishna",
+  "description": "A Traditional 1950 Pure Ghee Sweets – Order fresh mithai & namkeen online",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF8F0",
+  "theme_color": "#8B1A1A",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/images/logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/images/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "categories": ["food", "shopping"],
+  "lang": "en-IN",
+  "shortcuts": [
+    { "name": "Shop Sweets", "url": "/shop?type=sweet", "description": "Browse our sweet collection" },
+    { "name": "Shop Namkeen", "url": "/shop?type=namkeen", "description": "Browse namkeen" },
+    { "name": "My Orders", "url": "/orders", "description": "Track your orders" },
+    { "name": "Contact Us", "url": "/contact", "description": "Get in touch" }
+  ]
+}

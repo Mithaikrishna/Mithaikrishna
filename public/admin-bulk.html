@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Bulk Management – MithaiKrishna Admin</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <style>
+    body { background:var(--bg); font-family:'DM Sans',sans-serif; }
+
+    /* ── HEADER ── */
+    .bulk-header {
+      background:linear-gradient(135deg,var(--deep-red) 0%,var(--red) 55%,var(--light-red) 100%);
+      padding:36px 5%; color:white; display:flex; align-items:center; gap:20px;
+      position:relative; overflow:hidden;
+    }
+    .bulk-header::after {
+      content:''; position:absolute; right:-40px; top:-60px; width:260px; height:260px;
+      background:radial-gradient(circle,rgba(212,168,67,0.16) 0%,transparent 70%); pointer-events:none;
+    }
+    .bulk-header-icon {
+      width:56px; height:56px; border-radius:16px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+      background:rgba(212,168,67,0.16); border:1.5px solid rgba(212,168,67,0.4); font-size:26px; z-index:1;
+    }
+    .bulk-header h1 { font-family:'Playfair Display',serif; font-size:27px; font-weight:800; color:var(--gold); letter-spacing:0.2px; }
+    .bulk-header p { color:rgba(255,255,255,0.75); font-size:13px; font-weight:600; margin-top:4px; }
+    .back-btn {
+      background:rgba(255,255,255,0.1); color:white; border:1px solid rgba(255,255,255,0.28); padding:9px 18px;
+      border-radius:9px; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:700; font-size:13px;
+      text-decoration:none; transition:background .2s,border-color .2s; z-index:1;
+    }
+    .back-btn:hover { background:rgba(255,255,255,0.18); border-color:rgba(255,255,255,0.45); }
+
+    /* ── LAYOUT ── */
+    .bulk-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(400px,1fr)); gap:26px; padding:36px 5% 60px; max-width:1400px; margin:0 auto; }
+
+    /* ── CARD ── */
+    .bulk-card {
+      background:white; border-radius:18px; padding:30px; box-shadow:var(--shadow-lg,0 8px 40px rgba(139,26,26,0.1));
+      border:1px solid var(--border); position:relative;
+    }
+    .card-eyebrow {
+      display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:1.6px; text-transform:uppercase;
+      color:var(--gold-dark); background:#FBF3E3; padding:4px 11px; border-radius:20px; margin-bottom:14px;
+    }
+    .card-head { display:flex; align-items:flex-start; gap:14px; margin-bottom:14px; }
+    .card-icon {
+      width:44px; height:44px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+      font-size:21px; background:linear-gradient(135deg,#FFF0EC,#FFF8EC); border:1px solid var(--border);
+    }
+    .bulk-card h2 { font-family:'Playfair Display',serif; font-size:19px; font-weight:800; color:var(--text-dark); margin-bottom:3px; }
+    .bulk-card .desc { font-size:13px; color:var(--text-light); font-weight:500; line-height:1.7; margin-bottom:20px; }
+
+    /* ── TIPS BOX ── */
+    .tips-box { background:var(--cream); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:22px; }
+    .tips-box h4 { font-size:12px; font-weight:800; color:var(--red); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:10px; }
+    .tips-box ul { list-style:none; }
+    .tips-box ul li { font-size:12.5px; color:var(--text-mid); font-weight:500; padding:4px 0 4px 22px; position:relative; line-height:1.5; }
+    .tips-box ul li::before { content:'✓'; position:absolute; left:0; top:4px; color:var(--gold-dark); font-weight:800; font-size:12px; }
+
+    /* ── DROP ZONE ── */
+    .drop-zone {
+      border:2px dashed #ddc9b4; border-radius:14px; padding:38px 20px; text-align:center; cursor:pointer;
+      transition:border-color .2s,background .2s; background:var(--cream);
+    }
+    .drop-zone:hover, .drop-zone.dragover { border-color:var(--red); background:#FFF3EF; }
+    .drop-zone .icon-badge {
+      width:56px; height:56px; margin:0 auto 14px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+      font-size:24px; background:white; border:1.5px solid var(--border); box-shadow:0 2px 8px rgba(139,26,26,0.06);
+    }
+    .drop-zone p { font-size:14px; color:var(--text-dark); font-weight:700; margin-bottom:4px; }
+    .drop-zone small { font-size:12px; color:var(--text-light); font-weight:500; }
+
+    .progress-bar-wrap { background:var(--border); border-radius:10px; height:8px; margin-top:16px; overflow:hidden; display:none; }
+    .progress-bar-fill { height:100%; background:linear-gradient(90deg,var(--red),var(--gold)); border-radius:10px; transition:width 0.3s; width:0%; }
+    .results-box { margin-top:20px; max-height:320px; overflow-y:auto; display:none; }
+    .result-item { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--border); font-size:13px; font-weight:600; }
+    .result-item:last-child { border:none; }
+    .result-matched { color:#155724; background:#f0fff0; border-radius:8px; }
+    .result-unmatched { color:#856404; background:#fffbf0; border-radius:8px; }
+    .result-created { color:#0c5460; background:#f0f8ff; border-radius:8px; }
+    .result-updated { color:#2c5282; background:#ebf4ff; border-radius:8px; }
+    .result-error { color:#721c24; background:#fff5f5; border-radius:8px; }
+    .result-skipped { color:#6c757d; background:#f8f9fa; border-radius:8px; }
+
+    /* ── SUMMARY STATS ── */
+    .summary-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px; }
+    .summary-item { background:var(--cream); border:1px solid var(--border); border-radius:12px; padding:14px 10px; text-align:center; }
+    .summary-num { font-family:'Playfair Display',serif; font-size:24px; font-weight:800; color:var(--red); }
+    .summary-label { font-size:10.5px; color:var(--text-light); font-weight:700; text-transform:uppercase; letter-spacing:0.8px; margin-top:2px; }
+
+    /* ── FORM ELEMENTS ── */
+    .url-form { display:flex; gap:8px; margin-bottom:12px; }
+    .url-input, .product-select {
+      padding:11px 14px; border:1.5px solid var(--border); border-radius:10px; font-family:'DM Sans',sans-serif;
+      font-weight:600; font-size:13px; outline:none; transition:border-color .2s;
+    }
+    .url-input { flex:1; }
+    .product-select { width:100%; margin-bottom:12px; cursor:pointer; }
+    .url-input:focus, .product-select:focus { border-color:var(--red); }
+
+    .unmatched-section { margin-top:16px; display:none; }
+    .unmatched-item { display:flex; align-items:center; gap:10px; padding:10px; background:var(--cream); border:1px solid var(--border); border-radius:10px; margin-bottom:8px; }
+    .unmatched-img { width:40px; height:40px; object-fit:cover; border-radius:6px; border:1px solid var(--border); }
+
+    /* ── CSV COLUMN TABLE ── */
+    .col-table-wrap { border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+    .col-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .col-table thead th {
+      background:var(--deep-red); color:var(--gold); padding:11px 14px; text-align:left; font-weight:700;
+      font-size:11.5px; text-transform:uppercase; letter-spacing:0.6px;
+    }
+    .col-table tbody td { padding:10px 14px; border-top:1px solid var(--border); }
+    .col-table tbody tr:nth-child(even) { background:var(--cream); }
+    .req-yes { color:#16a34a; font-weight:700; font-size:12px; }
+    .req-no { color:var(--text-light); font-weight:600; font-size:12px; }
+
+    @media(max-width:860px){ .bulk-grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+
+<div class="bulk-header">
+  <div class="bulk-header-icon">⚡</div>
+  <div style="flex:1">
+    <h1>Bulk Product Management</h1>
+    <p>Upload images, import products and manage URLs — all in one place</p>
+  </div>
+  <a href="/admin" class="back-btn">← Back to Admin</a>
+</div>
+
+<div class="bulk-grid">
+
+  <!-- CARD 1: Bulk Image Upload -->
+  <div class="bulk-card">
+    <span class="card-eyebrow">Method A</span>
+    <div class="card-head">
+      <div class="card-icon">🖼️</div>
+      <div>
+        <h2>Bulk Image Upload</h2>
+      </div>
+    </div>
+    <p class="desc">Upload multiple product images at once. System auto-matches images to products by filename. Name your files like <strong>kaju-katli.jpg</strong> or <strong>motichoor ladoo.jpg</strong></p>
+
+    <div class="tips-box">
+      <h4>How to name your image files</h4>
+      <ul>
+        <li>kaju-katli.jpg → matches "Kaju Katli"</li>
+        <li>motichoor-ladoo.png → matches "Motichoor Ladoo"</li>
+        <li>aloo-bhujia.jpg → matches "Aloo Bhujia"</li>
+        <li>Files can use - or _ or spaces between words</li>
+      </ul>
+    </div>
+
+    <div class="drop-zone" id="img-drop-zone" onclick="document.getElementById('bulk-img-input').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleImgDrop(event)">
+      <div class="icon-badge">📷</div>
+      <p>Click or drag & drop images here</p>
+      <small>JPG, PNG, WebP — up to 50 images at once</small>
+      <input type="file" id="bulk-img-input" accept="image/*" multiple style="display:none" onchange="uploadBulkImages(this.files)"/>
+    </div>
+
+    <div class="progress-bar-wrap" id="img-progress-wrap">
+      <div class="progress-bar-fill" id="img-progress"></div>
+    </div>
+    <div id="img-upload-status" style="margin-top:10px;font-size:13px;font-weight:700;color:var(--text-dark)"></div>
+
+    <!-- Summary -->
+    <div id="img-summary" style="display:none">
+      <div class="summary-grid">
+        <div class="summary-item"><div class="summary-num" id="img-total">0</div><div class="summary-label">Uploaded</div></div>
+        <div class="summary-item"><div class="summary-num" id="img-matched" style="color:#22c55e">0</div><div class="summary-label">Matched</div></div>
+        <div class="summary-item"><div class="summary-num" id="img-unmatched" style="color:#f59e0b">0</div><div class="summary-label">Unmatched</div></div>
+      </div>
+    </div>
+
+    <!-- Unmatched - manual assign -->
+    <div class="unmatched-section" id="unmatched-section">
+      <h4 style="font-size:14px;font-weight:800;color:var(--text-dark);margin-bottom:12px">⚠️ Manually assign unmatched images:</h4>
+      <div id="unmatched-list"></div>
+    </div>
+
+    <div class="results-box" id="img-results"></div>
+  </div>
+
+  <!-- CARD 2: Image URL -->
+  <div class="bulk-card">
+    <span class="card-eyebrow">Method B</span>
+    <div class="card-head">
+      <div class="card-icon">🔗</div>
+      <div>
+        <h2>Add Image by URL</h2>
+      </div>
+    </div>
+    <p class="desc">No upload needed! Just paste a product image URL from Google Images, Amazon, or any website. Instant — no waiting for upload.</p>
+
+    <div class="tips-box">
+      <h4>How to get image URL</h4>
+      <ul>
+        <li>Google Images → Right click image → "Copy image address"</li>
+        <li>Make sure URL ends in .jpg, .png or .webp</li>
+        <li>Test the URL in browser first</li>
+        <li>Works with any public image URL</li>
+      </ul>
+    </div>
+
+    <div class="form-group" style="margin-bottom:12px">
+      <label style="font-size:13px;font-weight:700;color:var(--text-dark);display:block;margin-bottom:6px">Select Product *</label>
+      <select class="product-select" id="url-product-select">
+        <option value="">— Select a product —</option>
+      </select>
+    </div>
+
+    <div style="margin-bottom:12px">
+      <label style="font-size:13px;font-weight:700;color:var(--text-dark);display:block;margin-bottom:6px">Image URL *</label>
+      <div class="url-form">
+        <input class="url-input" id="url-image-input" placeholder="https://example.com/kaju-katli.jpg" oninput="previewUrlImage()"/>
+        <button class="btn-primary" style="white-space:nowrap;font-size:13px;padding:10px 18px" onclick="saveImageUrl()">Save URL</button>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div id="url-preview" style="display:none;text-align:center;margin-bottom:16px">
+      <img id="url-preview-img" style="max-height:160px;max-width:100%;border-radius:12px;border:2px solid var(--border);object-fit:cover"/>
+      <p style="font-size:12px;color:#22c55e;font-weight:700;margin-top:6px">✅ Image preview loaded</p>
+    </div>
+
+    <div id="url-status" style="font-size:13px;font-weight:700"></div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:20px 0"/>
+
+    <h3 style="font-size:16px;font-weight:800;color:var(--text-dark);margin-bottom:12px">📋 Products without images</h3>
+    <div id="no-image-list" style="max-height:250px;overflow-y:auto"></div>
+  </div>
+
+  <!-- CARD 3: CSV/Excel Import -->
+  <div class="bulk-card" style="grid-column:1/-1">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;margin-bottom:20px">
+      <div class="card-head" style="margin-bottom:0">
+        <div class="card-icon">📊</div>
+        <div>
+          <h2>Bulk Product Import (CSV/Excel)</h2>
+          <p class="desc" style="margin:4px 0 0">Import 100+ products at once using an Excel file. System creates products, assigns categories, sets variants and images automatically.</p>
+        </div>
+      </div>
+      <button class="btn-primary" style="font-size:13px;padding:10px 20px;white-space:nowrap" onclick="downloadTemplate()">⬇️ Download Template</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">
+      <div>
+        <div class="tips-box">
+          <h4>What the import does</h4>
+          <ul>
+            <li>Creates new products or updates existing ones</li>
+            <li>Auto-creates categories if they don't exist</li>
+            <li>Adds 250g/500g/1kg price variants automatically</li>
+            <li>Assigns images via URL column</li>
+            <li>Skips rows with missing name/price</li>
+          </ul>
+        </div>
+
+        <div class="drop-zone" id="csv-drop-zone" onclick="document.getElementById('csv-input').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleCsvDrop(event)">
+          <div class="icon-badge">📊</div>
+          <p>Click or drag & drop Excel/CSV file</p>
+          <small>.xlsx, .xls, .csv files supported</small>
+          <input type="file" id="csv-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="importCSV(this.files[0])"/>
+        </div>
+
+        <div class="progress-bar-wrap" id="csv-progress-wrap" style="margin-top:12px">
+          <div class="progress-bar-fill" id="csv-progress"></div>
+        </div>
+        <div id="csv-status" style="margin-top:10px;font-size:13px;font-weight:700;color:var(--text-dark)"></div>
+
+        <div id="csv-summary" style="display:none;margin-top:16px">
+          <div class="summary-grid">
+            <div class="summary-item"><div class="summary-num" id="csv-total">0</div><div class="summary-label">Total</div></div>
+            <div class="summary-item"><div class="summary-num" id="csv-created" style="color:#22c55e">0</div><div class="summary-label">Created</div></div>
+            <div class="summary-item"><div class="summary-num" id="csv-updated" style="color:#3b82f6">0</div><div class="summary-label">Updated</div></div>
+            <div class="summary-item"><div class="summary-num" id="csv-errors" style="color:#ef4444">0</div><div class="summary-label">Errors</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h4 style="font-size:14px;font-weight:800;color:var(--text-dark);margin-bottom:12px">📋 Required Excel Columns</h4>
+        <div class="col-table-wrap">
+          <table class="col-table">
+            <thead><tr><th>Column</th><th>Required</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td style="font-weight:700;color:var(--text-dark)">Name</td><td class="req-yes">✓ Required</td><td style="color:var(--text-light);font-size:12px">Kaju Katli</td></tr>
+              <tr><td style="font-weight:700;color:var(--text-dark)">Price (₹)</td><td class="req-yes">✓ Required</td><td style="color:var(--text-light);font-size:12px">700</td></tr>
+              <tr><td style="font-weight:700;color:var(--text-dark)">Category</td><td class="req-no">Optional</td><td style="color:var(--text-light);font-size:12px">Kaju Sweets</td></tr>
+              <tr><td style="font-weight:700;color:var(--text-dark)">Weight</td><td class="req-no">Optional</td><td style="color:var(--text-light);font-size:12px">250g</td></tr>
+              <tr><td style="font-weight:700;color:var(--text-dark)">Stock</td><td class="req-no">Optional</td><td style="color:var(--text-light);font-size:12px">100</td></tr>
+              <tr><td style="font-weight:700;color:var(--text-dark)">Type</td><td class="req-no">Optional</td><td style="color:var(--text-light);font-size:12px">sweet / namkeen</td></tr>
+              <tr><td style="font-weight:700;color:var(--text-dark)">Featured</td><td class="req-no">Optional</td><td style="color:var(--text-light);font-size:12px">Yes / No</td></tr>
+              <tr><td style="font-weight:700;color:var(--text-dark)">Description</td><td class="req-no">Optional</td><td style="color:var(--text-light);font-size:12px">Thin cashew sweets</td></tr>
+              <tr><td style="font-weight:700;color:var(--text-dark)">Image URL</td><td class="req-no">Optional</td><td style="color:var(--text-light);font-size:12px">https://...jpg</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="csv-results" class="results-box" style="margin-top:16px"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="/js/admin-auth.js"></script>
+<script>
+let allProducts = [];
+
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!Auth.isLoggedIn() || Auth.getUser()?.role !== 'admin') { window.location.href='/admin/login'; return; }
+  allProducts = await api('/products');
+  populateProductSelect();
+  loadNoImageProducts();
+});
+
+function populateProductSelect() {
+  const sel = document.getElementById('url-product-select');
+  sel.innerHTML = '<option value="">— Select a product —</option>' +
+    allProducts.map(p => `<option value="${p.id}">${p.name} ${p.image?'✅':''}</option>`).join('');
+}
+
+// ── BULK IMAGE UPLOAD ──
+async function uploadBulkImages(files) {
+  if (!files.length) return;
+  const formData = new FormData();
+  Array.from(files).forEach(f => formData.append('images', f));
+
+  document.getElementById('img-progress-wrap').style.display = 'block';
+  document.getElementById('img-upload-status').textContent = `Uploading ${files.length} images...`;
+
+  // Animate progress
+  let prog = 0;
+  const timer = setInterval(() => { prog = Math.min(prog+5, 85); document.getElementById('img-progress').style.width = prog+'%'; }, 100);
+
+  let data;
+  try {
+    const res = await fetch('/api/bulk/images', { method:'POST', headers:{'Authorization':'Bearer '+Auth.getToken()}, body:formData });
+    if (!res.ok) {
+      let msg = 'Upload failed (server error)';
+      try { const errJson = await res.json(); msg = errJson.error || msg; } catch(_) {}
+      throw new Error(msg);
+    }
+    data = await res.json();
+  } catch(e) {
+    clearInterval(timer);
+    document.getElementById('img-progress-wrap').style.display = 'none';
+    document.getElementById('img-upload-status').textContent = '❌ Upload failed: ' + e.message;
+    document.getElementById('img-upload-status').style.color = '#dc2626';
+    showToast('❌ ' + e.message);
+    return;
+  }
+  clearInterval(timer);
+  document.getElementById('img-progress').style.width = '100%';
+
+  if (data.success) {
+    document.getElementById('img-upload-status').textContent = `✅ Done! ${data.matched} of ${data.total} images matched`;
+    document.getElementById('img-summary').style.display = 'block';
+    document.getElementById('img-total').textContent = data.total;
+    document.getElementById('img-matched').textContent = data.matched;
+    document.getElementById('img-unmatched').textContent = data.total - data.matched;
+
+    // Show results
+    const unmatched = data.results.filter(r => r.status === 'unmatched');
+    if (unmatched.length) {
+      document.getElementById('unmatched-section').style.display = 'block';
+      document.getElementById('unmatched-list').innerHTML = unmatched.map(r => `
+        <div class="unmatched-item">
+          <img src="${r.imageUrl}" class="unmatched-img" onerror="this.style.display='none'"/>
+          <div style="flex:1">
+            <div style="font-size:12px;font-weight:700;color:var(--text-dark)">${r.file}</div>
+            <select onchange="assignImage('${r.imageUrl}',this.value)" style="width:100%;padding:5px;border:1.5px solid #e0d0c0;border-radius:6px;margin-top:4px;font-family:Nunito,sans-serif;font-size:12px;font-weight:600;cursor:pointer">
+              <option value="">— Assign to product —</option>
+              ${allProducts.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>`).join('');
+    }
+
+    const resultsBox = document.getElementById('img-results');
+    resultsBox.style.display = 'block';
+    resultsBox.innerHTML = data.results.map(r => `
+      <div class="result-item result-${r.status}">
+        <span>${r.status==='matched'?'✅':'⚠️'}</span>
+        <span style="flex:1">${r.file}</span>
+        <span style="font-size:12px">${r.matched?'→ '+r.matched:'No match'}</span>
+      </div>`).join('');
+
+    // Refresh products
+    allProducts = await api('/products');
+    populateProductSelect();
+    loadNoImageProducts();
+  } else {
+    document.getElementById('img-upload-status').textContent = '❌ ' + (data.error || 'Upload failed');
+  }
+}
+
+async function assignImage(imageUrl, productId) {
+  if (!productId) return;
+  const data = await api('/bulk/assign-image','POST',{product_id:productId,image_url:imageUrl});
+  if (data.success) { showToast('✅ Image assigned!'); allProducts=await api('/products'); populateProductSelect(); loadNoImageProducts(); }
+  else showToast('❌ '+data.error);
+}
+
+function handleImgDrop(e) {
+  e.preventDefault();
+  document.getElementById('img-drop-zone').classList.remove('dragover');
+  uploadBulkImages(e.dataTransfer.files);
+}
+
+// ── IMAGE URL ──
+function previewUrlImage() {
+  const url = document.getElementById('url-image-input').value.trim();
+  const preview = document.getElementById('url-preview');
+  const img = document.getElementById('url-preview-img');
+  if (url && (url.startsWith('http'))) {
+    img.src = url;
+    img.onload = () => preview.style.display = 'block';
+    img.onerror = () => preview.style.display = 'none';
+  } else {
+    preview.style.display = 'none';
+  }
+}
+
+async function saveImageUrl() {
+  const productId = document.getElementById('url-product-select').value;
+  const url = document.getElementById('url-image-input').value.trim();
+  const status = document.getElementById('url-status');
+  if (!productId) { status.style.color='var(--red)'; status.textContent='⚠️ Select a product first'; return; }
+  if (!url) { status.style.color='var(--red)'; status.textContent='⚠️ Enter an image URL'; return; }
+  const data = await api('/bulk/image-url','POST',{product_id:productId,url});
+  if (data.success) {
+    status.style.color='#22c55e'; status.textContent='✅ Image URL saved!';
+    document.getElementById('url-image-input').value='';
+    document.getElementById('url-preview').style.display='none';
+    allProducts = await api('/products');
+    populateProductSelect(); loadNoImageProducts();
+  } else { status.style.color='var(--red)'; status.textContent='❌ '+data.error; }
+}
+
+function loadNoImageProducts() {
+  const noImg = allProducts.filter(p => !p.image || p.image.trim() === '');
+  const list = document.getElementById('no-image-list');
+  if (!noImg.length) { list.innerHTML='<p style="color:#22c55e;font-weight:700;font-size:13px">✅ All products have images!</p>'; return; }
+  list.innerHTML = `<p style="font-size:13px;color:var(--text-light);font-weight:600;margin-bottom:10px">${noImg.length} products without images:</p>` +
+    noImg.map(p=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--cream);border-radius:8px;margin-bottom:6px;cursor:pointer" onclick="document.getElementById('url-product-select').value='${p.id}';document.getElementById('url-image-input').focus()">
+        <span style="font-size:22px">${getSweetEmoji(p.name)}</span>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--text-dark)">${p.name}</div>
+          <div style="font-size:11px;color:var(--text-light);font-weight:600">Click to add image URL</div>
+        </div>
+        <span style="margin-left:auto;color:var(--red);font-size:18px">→</span>
+      </div>`).join('');
+}
+
+// ── CSV IMPORT ──
+async function importCSV(file) {
+  if (!file) return;
+  const formData = new FormData();
+  formData.append('file', file);
+
+  document.getElementById('csv-progress-wrap').style.display = 'block';
+  document.getElementById('csv-status').textContent = '⏳ Processing file...';
+
+  let prog = 0;
+  const timer = setInterval(() => { prog = Math.min(prog+8, 85); document.getElementById('csv-progress').style.width = prog+'%'; }, 150);
+
+  const res = await fetch('/api/bulk/import', { method:'POST', headers:{'Authorization':'Bearer '+Auth.getToken()}, body:formData });
+  const data = await res.json();
+  clearInterval(timer);
+  document.getElementById('csv-progress').style.width = '100%';
+
+  if (data.success) {
+    document.getElementById('csv-status').textContent = `✅ Import complete! ${data.created} created, ${data.updated} updated`;
+    document.getElementById('csv-summary').style.display = 'block';
+    document.getElementById('csv-total').textContent = data.total;
+    document.getElementById('csv-created').textContent = data.created;
+    document.getElementById('csv-updated').textContent = data.updated;
+    document.getElementById('csv-errors').textContent = data.errors;
+
+    const resultsBox = document.getElementById('csv-results');
+    resultsBox.style.display = 'block';
+    resultsBox.innerHTML = data.results.map(r => `
+      <div class="result-item result-${r.status}">
+        <span>${r.status==='created'?'🆕':r.status==='updated'?'✏️':r.status==='error'?'❌':'⏭️'}</span>
+        <span style="flex:1;font-weight:700">${r.name}</span>
+        <span style="font-size:11px">${r.reason||r.status}</span>
+      </div>`).join('');
+
+    allProducts = await api('/products');
+    populateProductSelect();
+    loadNoImageProducts();
+  } else {
+    document.getElementById('csv-status').textContent = '❌ ' + (data.error||'Import failed');
+  }
+}
+
+function handleCsvDrop(e) {
+  e.preventDefault();
+  document.getElementById('csv-drop-zone').classList.remove('dragover');
+  importCSV(e.dataTransfer.files[0]);
+}
+
+async function downloadTemplate() {
+  showToast('📥 Preparing download...');
+  try {
+    const res = await fetch('/api/bulk/template', { headers: { 'Authorization': 'Bearer ' + Auth.getToken() } });
+    if (!res.ok) { showToast('❌ Download failed'); return; }
+    const disposition = res.headers.get('Content-Disposition') || '';
+    const match = disposition.match(/filename="?([^"]+)"?/);
+    const filename = match ? match[1] : 'MithaiKrishna_Product_Template.xlsx';
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    window.URL.revokeObjectURL(url);
+    showToast('✅ Downloaded');
+  } catch(e) { showToast('❌ Download failed: ' + e.message); }
+}
+</script>
+</body>
+</html>

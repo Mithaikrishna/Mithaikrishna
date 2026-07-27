@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Track Order – MithaiKrishna</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="/css/enhancements.css"/>
+  <link rel="stylesheet" href="/css/mobile.css"/>
+  <style>
+    *{box-sizing:border-box}
+    body{background:#f5f0eb;font-family:'DM Sans',sans-serif;margin:0;color:#1a1512}
+
+    .track-hero{background:linear-gradient(135deg,var(--deep-red),var(--red));padding:48px 8% 40px;color:white;text-align:center}
+    .track-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,48px);font-weight:700;margin:0 0 8px;color:white}
+    .track-hero p{font-size:15px;color:rgba(255,255,255,0.8);margin:0 0 28px}
+
+    /* SEARCH BOX */
+    .track-search{display:flex;gap:10px;max-width:520px;margin:0 auto;background:white;border-radius:14px;padding:6px 6px 6px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.2)}
+    .track-search input{flex:1;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:600;color:#1a1512;background:none;min-width:0}
+    .track-search input::placeholder{color:#9a9590;font-weight:400}
+    .track-search button{background:var(--red);color:white;border:none;padding:12px 24px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all 0.2s}
+    .track-search button:hover{background:var(--deep-red)}
+
+    /* RESULT */
+    .track-body{max-width:780px;margin:0 auto;padding:40px 24px 80px}
+
+    /* ORDER INFO CARD */
+    .order-info-card{background:white;border-radius:16px;padding:0;overflow:hidden;border:1.5px solid #ede5da;margin-bottom:24px;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+    .order-info-header{background:linear-gradient(135deg,var(--deep-red),var(--red));padding:20px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+    .order-info-id{font-size:20px;font-weight:800;color:var(--gold);font-family:'DM Sans',sans-serif;letter-spacing:1px}
+    .order-info-date{font-size:12px;color:rgba(255,255,255,0.75)}
+    .order-info-body{padding:24px}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+    @media(max-width:500px){.info-grid{grid-template-columns:1fr}}
+    .info-item label{font-size:11px;font-weight:700;color:#7a7570;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:3px}
+    .info-item span{font-size:14px;font-weight:600;color:#1a1512}
+
+    /* STATUS BADGE */
+    .status-badge{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:800;display:inline-block}
+
+    /* PROGRESS TIMELINE */
+    .timeline-card{background:white;border-radius:16px;padding:28px;border:1.5px solid #ede5da;margin-bottom:24px;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+    .timeline-title{font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#7a7570;margin-bottom:24px}
+    .timeline{position:relative;padding-left:44px}
+    .timeline::before{content:'';position:absolute;left:16px;top:0;bottom:0;width:2px;background:#f0e8e0}
+    .tl-item{position:relative;margin-bottom:28px}
+    .tl-item:last-child{margin-bottom:0}
+    .tl-dot{position:absolute;left:-36px;top:2px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;z-index:1;border:2px solid #f0e8e0;background:#f5f0eb}
+    .tl-dot.done{background:var(--red);border-color:var(--red);color:white}
+    .tl-dot.current{background:var(--gold);border-color:var(--gold);color:var(--red);box-shadow:0 0 0 4px rgba(212,168,67,0.2);animation:pulse-dot 2s infinite}
+    .tl-dot.pending{background:#f5f0eb;border-color:#e0d8d0;color:#9a9590}
+    @keyframes pulse-dot{0%,100%{box-shadow:0 0 0 4px rgba(212,168,67,0.2)}50%{box-shadow:0 0 0 8px rgba(212,168,67,0.1)}}
+    .tl-content{padding-left:4px}
+    .tl-label{font-size:15px;font-weight:700;color:#1a1512;margin-bottom:2px}
+    .tl-label.pending{color:#9a9590}
+    .tl-desc{font-size:13px;color:#7a7570;font-weight:500}
+    .tl-time{font-size:11px;color:#9a9590;margin-top:3px;font-weight:500}
+
+    /* SHIPPING INFO */
+    .shipping-card{background:linear-gradient(135deg,#fff8f0,#fff5eb);border-radius:16px;padding:20px 24px;border:1.5px solid #fed7aa;margin-bottom:24px}
+    .shipping-card h4{font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#d97706;margin:0 0 12px}
+    .shipping-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px;font-weight:600;color:#1a1512}
+    .shipping-row:last-child{margin-bottom:0}
+
+    /* ITEMS */
+    .items-card{background:white;border-radius:16px;padding:24px;border:1.5px solid #ede5da;margin-bottom:24px;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+    .item-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f5ede0}
+    .item-row:last-child{border:none}
+    .item-emoji{width:44px;height:44px;background:linear-gradient(135deg,#fff5ee,#ffeadb);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden}
+    .item-emoji img{width:100%;height:100%;object-fit:cover}
+
+    /* TOTAL */
+    .total-card{background:linear-gradient(135deg,var(--deep-red),var(--red));border-radius:16px;padding:20px 24px;color:white}
+    .total-row{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:8px;color:rgba(255,255,255,0.85)}
+    .total-row.final{font-size:20px;font-weight:800;color:var(--gold);margin-top:8px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.2);margin-bottom:0}
+
+    /* INVOICE BTN */
+    .action-btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+    .btn-invoice{background:white;color:var(--red);border:1.5px solid var(--red);padding:12px 24px;border-radius:30px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;transition:all 0.2s;display:flex;align-items:center;gap:8px}
+    .btn-invoice:hover{background:var(--red);color:white}
+    .btn-wa{background:#8B1A1A;color:white;border:none;padding:12px 24px;border-radius:30px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;transition:all 0.2s;display:flex;align-items:center;gap:8px}
+    .btn-wa:hover{background:#6B1010}
+
+    /* CANCELLED */
+    .cancelled-banner{background:#fff0f0;border:1.5px solid #fca5a5;border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:12px;margin-bottom:20px}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:24px;right:24px;background:#1a1512;color:white;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transform:translateY(12px);transition:all 0.28s;border-left:3px solid var(--gold)}
+    .toast.show{opacity:1;transform:translateY(0)}
+  </style>
+</head>
+<body>
+
+<div id="page-loader" class="page-loader">
+  <img src="/images/logo.png" class="loader-logo" onerror="this.style.display='none'"/>
+  <div class="loader-text">Mithai<span class="logo-krishna">Krishna</span></div>
+  <div class="loader-sub">EST. 1950</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<nav>
+  <a href="/" class="logo">
+    <img src="/images/logo.png" class="logo-img" onerror="this.style.display='none'" alt="MK"/>
+    <div><div class="logo-text">Mithai<span class="logo-krishna">Krishna</span></div><div class="logo-sub">A TRADITIONAL 1950 PURE GHEE SWEETS</div></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/shop">Shop</a></li>
+    <li><a href="/orders" class="active">My Orders</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+  <div class="nav-icons">
+    <button class="nav-icon-btn" id="nav-auth-btn" onclick="window.location.href='/account'" title="Account">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-icon-label" id="nav-user-label"></span>
+    </button>
+    <a href="/cart" class="nav-icon-btn nav-cart-icon" title="Cart">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="cart-badge cart-count" style="position:absolute;top:-6px;right:-6px">0</span>
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="track-hero">
+  <h1>📦 Track Your Order</h1>
+  <p>Enter your order ID to get real-time updates on your delivery</p>
+  <div class="track-search">
+    <input id="track-input" placeholder="e.g. MK-00001 or just 1" onkeydown="if(event.key==='Enter')trackOrder()"/>
+    <button onclick="trackOrder()">🔍 Track</button>
+  </div>
+</div>
+
+<!-- RESULT AREA -->
+<div class="track-body">
+  <div id="track-result"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/main.js"></script>
+<script src="/js/enhancements.js"></script>
+<script>
+const STEPS = [
+  { key:'pending',          icon:'⏳', label:'Order Placed',       desc:'We have received your order and are reviewing it.' },
+  { key:'confirmed',        icon:'✅', label:'Order Confirmed',     desc:'Your order is confirmed and being prepared.' },
+  { key:'preparing',        icon:'👨‍🍳', label:'Preparing Your Sweets', desc:'Our team is handcrafting your fresh sweets.' },
+  { key:'out_for_delivery', icon:'🚚', label:'Out for Delivery',    desc:'Your order is on the way to your address!' },
+  { key:'delivered',        icon:'🎉', label:'Delivered',           desc:'Your sweets have been delivered. Enjoy!' },
+];
+
+const STATUS_COLORS = {
+  pending:          'background:#fef9c3;color:#854d0e;border:1px solid #fde047',
+  confirmed:        'background:#dbeafe;color:#1e40af;border:1px solid #93c5fd',
+  preparing:        'background:#fff7ed;color:#9a3412;border:1px solid #fdba74',
+  out_for_delivery: 'background:#dcfce7;color:#166534;border:1px solid #86efac',
+  delivered:        'background:#f0fdf4;color:#15803d;border:1px solid #4ade80',
+  cancelled:        'background:#fff0f0;color:#dc2626;border:1px solid #fca5a5',
+};
+const STATUS_LABELS = {
+  pending:'⏳ Pending', confirmed:'✅ Confirmed', preparing:'👨‍🍳 Preparing',
+  out_for_delivery:'🚚 Out for Delivery', delivered:'🎉 Delivered', cancelled:'❌ Cancelled'
+};
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+async function trackOrder() {
+  let input = document.getElementById('track-input').value.trim();
+  if (!input) { showToast('⚠️ Enter an order ID'); return; }
+  // Parse MK-00001 or just 1
+  const id = input.replace(/[^0-9]/g,'');
+  if (!id) { showToast('⚠️ Invalid order ID'); return; }
+
+  const result = document.getElementById('track-result');
+  result.innerHTML = `<div style="text-align:center;padding:48px"><div class="spinner"></div><p style="color:var(--text-light);font-weight:600;margin-top:16px">Fetching your order...</p></div>`;
+
+  const headers = {};
+  const token = Auth.getToken && Auth.getToken();
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+
+  const data = await fetch('/api/orders/track/' + id, { headers }).then(r => r.json()).catch(() => ({error:'Network error'}));
+
+  if (data.error === 'verification_required') {
+    result.innerHTML = `
+      <div style="text-align:center;padding:48px">
+        <div style="font-size:48px;margin-bottom:16px">🔒</div>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--text-dark);margin-bottom:8px">Please Log In to Track This Order</h3>
+        <p style="color:var(--text-light);font-size:14px;margin-bottom:20px">For your privacy, order details are only shown to the account that placed the order.</p>
+        <a href="/account?return=${encodeURIComponent('/track?id='+id)}" style="background:var(--red);color:white;padding:12px 26px;border-radius:30px;text-decoration:none;font-weight:700;font-size:14px">Log In →</a>
+      </div>`;
+    return;
+  }
+
+  if (data.error) {
+    result.innerHTML = `
+      <div style="text-align:center;padding:48px">
+        <div style="font-size:60px;margin-bottom:16px">❌</div>
+        <h3 style="font-family:'Cormorant Garamath',serif;font-size:22px;color:var(--text-dark);margin-bottom:8px">Order Not Found</h3>
+        <p style="color:var(--text-light);font-size:14px">No order found with ID <strong>#MK-${id.padStart(5,'0')}</strong>.<br>Please check your order ID and try again.</p>
+      </div>`;
+    return;
+  }
+
+  renderTrackResult(data, id);
+}
+
+function renderTrackResult(order, id) {
+  const orderId = '#MK-' + String(order.id).padStart(5,'0');
+  const isCancelled = order.status === 'cancelled';
+  const isDelivered = order.status === 'delivered';
+  const hoursSinceUpdate = (Date.now() - new Date(order.updated_at).getTime()) / 3600000;
+  const canReportIssue = isDelivered && hoursSinceUpdate <= 24;
+  const stepIdx = STEPS.findIndex(s => s.key === order.status);
+  const date = new Date(order.created_at).toLocaleDateString('en-IN', {day:'numeric',month:'long',year:'numeric'});
+  const updateDate = new Date(order.updated_at).toLocaleString('en-IN', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+
+  document.getElementById('track-result').innerHTML = `
+
+    <!-- ORDER INFO -->
+    <div class="order-info-card">
+      <div class="order-info-header">
+        <div>
+          <div class="order-info-id">${orderId}</div>
+          <div class="order-info-date">Placed on ${date}</div>
+        </div>
+        <div>
+          <span class="status-badge" style="${STATUS_COLORS[order.status]||''}">${STATUS_LABELS[order.status]||order.status}</span>
+        </div>
+      </div>
+      <div class="order-info-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Deliver To</label>
+            <span>${order.delivery_address || '—'}</span>
+          </div>
+          <div class="info-item">
+            <label>Phone</label>
+            <span>${order.phone || '—'}</span>
+          </div>
+          <div class="info-item">
+            <label>Payment</label>
+            <span>${(order.payment_method||'cod').toUpperCase()}</span>
+          </div>
+          <div class="info-item">
+            <label>Last Updated</label>
+            <span>${updateDate}</span>
+          </div>
+        </div>
+        <div class="action-btns">
+          <a href="/api/invoice/${order.id}" target="_blank" class="btn-invoice">🧾 Download Invoice</a>
+          ${isCancelled
+            ? `<button onclick="openWAToMenu()" class="btn-wa">💰 Refund Query</button>`
+            : isDelivered
+              ? (canReportIssue
+                  ? `<button onclick="openWAToMenu()" class="btn-wa" style="background:#d97706;border:none">⚠️ Report Issue</button>`
+                  : '')
+              : `<button onclick="openWAToMenu()" class="btn-wa">💬 Get Help</button>`
+          }
+        </div>
+      </div>
+    </div>
+
+    ${isCancelled ? `
+    <div class="cancelled-banner">
+      <span style="font-size:28px">❌</span>
+      <div>
+        <div style="font-size:15px;font-weight:800;color:#dc2626">Order Cancelled</div>
+        <div style="font-size:13px;color:#7a7570;margin-top:2px">This order was cancelled. Contact us if you have any questions.</div>
+      </div>
+    </div>` : ''}
+
+    <!-- PROGRESS TIMELINE -->
+    ${!isCancelled ? `
+    <div class="timeline-card">
+      <div class="timeline-title">📍 Delivery Progress</div>
+      <div class="timeline">
+        ${STEPS.map((step, i) => {
+          const done = i < stepIdx || isDelivered;
+          const current = i === stepIdx && !isDelivered;
+          const pending = i > stepIdx && !isDelivered;
+          return `
+          <div class="tl-item">
+            <div class="tl-dot ${done?'done':current?'current':'pending'}">${done?'✓':step.icon}</div>
+            <div class="tl-content">
+              <div class="tl-label ${pending?'pending':''}">${step.label}</div>
+              <div class="tl-desc">${current ? `<strong style="color:var(--red)">${step.desc}</strong>` : step.desc}</div>
+              ${current ? `<div class="tl-time">🕐 Updated: ${updateDate}</div>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>` : ''}
+
+    <!-- SHIPPING INFO -->
+    ${order.tracking_number ? `
+    <div class="shipping-card">
+      <h4>🚚 Shipping Information</h4>
+      ${order.courier ? `<div class="shipping-row"><span>📦</span><span>Courier: <strong>${order.courier}</strong></span></div>` : ''}
+      <div class="shipping-row">
+        <span>🔢</span>
+        <span>Tracking Number: <strong style="color:var(--red);font-size:15px;letter-spacing:0.5px">${order.tracking_number}</strong></span>
+        <button onclick="navigator.clipboard.writeText('${order.tracking_number}');showToast('✅ Copied!')" style="background:none;border:1px solid #d97706;color:#d97706;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700;font-family:'DM Sans',sans-serif;margin-left:8px">Copy</button>
+      </div>
+    </div>` : ''}
+
+    <!-- ORDER ITEMS -->
+    <div class="items-card">
+      <div style="font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#7a7570;margin-bottom:16px">🛍️ Items Ordered</div>
+      ${(order.items||[]).map(item => `
+      <div class="item-row">
+        <div class="item-emoji">
+          ${item.image ? `<img src="${item.image}" onerror="this.outerHTML='🍬'" style="width:100%;height:100%;object-fit:cover"/>` : '🍬'}
+        </div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:700;color:#1a1512">${item.name}</div>
+          <div style="font-size:11px;color:#7a7570;font-weight:500">${item.weight||'500g'} × ${item.quantity}</div>
+        </div>
+        <div style="font-size:15px;font-weight:800;color:var(--red)">₹${item.price * item.quantity}</div>
+      </div>`).join('')}
+    </div>
+
+    <!-- TOTAL -->
+    <div class="total-card">
+      <div class="total-row"><span>Items Total</span><span>₹${(order.total_amount + (order.discount_amount||0)).toFixed(0)}</span></div>
+      ${order.discount_amount > 0 ? `<div class="total-row" style="color:#86efac"><span>🎟️ Coupon (${order.coupon_code})</span><span>−₹${order.discount_amount}</span></div>` : ''}
+      <div class="total-row"><span>Delivery</span><span style="color:#86efac">FREE 🚚</span></div>
+      <div class="total-row final"><span>Total Paid</span><span>₹${order.total_amount}</span></div>
+    </div>
+  `;
+}
+
+// Auto-track if URL has order ID
+document.addEventListener('DOMContentLoaded', () => {
+  Cart.updateBadge();
+  const u = Auth.getUser();
+  if (u) {
+    const label = document.getElementById('nav-user-label');
+    if (label) { label.textContent = u.name.split(' ')[0]; label.style.display = 'block'; }
+  }
+  const params = new URLSearchParams(location.search);
+  const orderId = params.get('id') || params.get('order');
+  if (orderId) {
+    document.getElementById('track-input').value = orderId;
+    trackOrder();
+  }
+});
+</script>
+
+</body>
+</html>

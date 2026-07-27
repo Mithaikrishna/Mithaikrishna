@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>MithaiKrishna – A Traditional 1950 Pure Ghee Sweets | Visakhapatnam</title>
+  <meta name="description" content="MithaiKrishna – Authentic Indian sweets and namkeen since 1950. Pure ghee, handcrafted daily."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&family=Ephesis&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="/css/enhancements.css"/>
+  <link rel="stylesheet" href="/css/mobile.css"/>
+  <style>
+    /* MODERN FONT OVERRIDE */
+    body { font-family:'DM Sans',sans-serif !important; }
+    .logo-text, h1, h2, h3, .section-title h2 { font-family:'Cormorant Garamond',serif !important; }
+    .decorative { font-family:'Ephesis',cursive !important; }
+
+    /* HERO SLIDER */
+    .slider { position:relative; overflow:hidden; height:88vh; min-height:500px; }
+    .slide { position:absolute; inset:0; display:flex; align-items:center; padding:0 8%; opacity:0; transition:opacity 1s ease; pointer-events:none; }
+    .slide.active { opacity:1; pointer-events:auto; }
+    .slide-1 { background:linear-gradient(135deg,#2C0A0A 0%,#8B1A1A 60%,#6B1010 100%); }
+    .slide-2 { background:linear-gradient(135deg,#1A0A00,#4A2000,#8B5A00); }
+    .slide-3 { background:linear-gradient(135deg,#0A1A0A,#1A3A1A,#2D5A2D); }
+    .slide-4 { background:linear-gradient(135deg,#0A0A1A,#2A2A5A,#4A1A4A); }
+    .slide-content { flex:1; z-index:2; max-width:52%; }
+    .slide-visual { flex:1; display:flex; justify-content:center; align-items:center; z-index:2; }
+    .slide-badge { display:inline-block; background:rgba(212,168,67,0.15); border:1px solid rgba(212,168,67,0.4); color:var(--gold); padding:6px 18px; border-radius:20px; font-size:11px; letter-spacing:3px; margin-bottom:18px; font-weight:600; font-family:'DM Sans',sans-serif; }
+    .slide h1 { font-family:'Cormorant Garamond',serif !important; font-size:clamp(36px,5.5vw,76px); color:white; line-height:1.08; margin-bottom:16px; font-weight:700; }
+    .slide h1 em { color:var(--gold); font-style:italic; }
+    .slide p { color:rgba(255,255,255,0.78); font-size:15px; max-width:460px; margin-bottom:28px; line-height:1.9; font-weight:400; font-family:'DM Sans',sans-serif; }
+    .slide-btns { display:flex; gap:14px; flex-wrap:wrap; }
+
+    /* SWEET GRID ON SLIDE */
+    .sweet-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:320px; }
+    .sweet-card { background:rgba(255,255,255,0.07); backdrop-filter:blur(14px); border:1px solid rgba(212,168,67,0.2); border-radius:18px; padding:22px 16px; text-align:center; transition:transform 0.3s; cursor:pointer; text-decoration:none; }
+    .sweet-card:hover { transform:translateY(-5px); background:rgba(255,255,255,0.11); }
+    .sweet-card-emoji { font-size:50px; display:block; margin-bottom:8px; filter:drop-shadow(0 4px 8px rgba(0,0,0,0.3)); }
+    .sweet-card-name { font-size:12px; color:rgba(255,255,255,0.85); font-weight:600; font-family:'DM Sans',sans-serif; }
+    .sweet-card-price { font-size:12px; color:var(--gold); font-weight:700; margin-top:3px; }
+
+    /* SLIDER CONTROLS */
+    .slider-dots { position:absolute; bottom:28px; left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:10; }
+    .dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.35); cursor:pointer; transition:all 0.3s; border:none; }
+    .dot.active { background:var(--gold); width:28px; border-radius:4px; }
+    .slider-arrow { position:absolute; top:50%; transform:translateY(-50%); background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); color:white; width:48px; height:48px; border-radius:50%; font-size:20px; cursor:pointer; z-index:10; transition:all 0.2s; backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; }
+    .slider-arrow:hover { background:rgba(212,168,67,0.25); border-color:var(--gold); }
+    .slider-arrow.prev { left:20px; }
+    .slider-arrow.next { right:20px; }
+
+    /* MOBILE SLIDER FIX */
+    @media(max-width:640px) {
+      .slider { height:100vw; min-height:360px; max-height:520px; }
+      .slide { padding:0 6%; flex-direction:column; justify-content:center; }
+      .slide-content { max-width:100%; width:100%; }
+      .slide-visual { display:none; }
+      .slide h1 { font-size:clamp(28px,8vw,42px); margin-bottom:10px; }
+      .slide p { font-size:13px; margin-bottom:18px; line-height:1.7; }
+      .slide-badge { font-size:10px; padding:4px 12px; margin-bottom:12px; }
+      .slide-btns { gap:10px; }
+      .slider-arrow { width:36px; height:36px; font-size:16px; }
+      .slider-arrow.prev { left:10px; }
+      .slider-arrow.next { right:10px; }
+    }
+
+    /* TRUST BAR */
+    .trust-bar { background:var(--red); padding:14px 8%; }
+    .trust-items { display:flex; justify-content:center; gap:44px; flex-wrap:wrap; }
+    .trust-item { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,0.88); font-size:13px; font-weight:600; font-family:'DM Sans',sans-serif; }
+
+    /* WEIGHT SELECTOR */
+    .weight-selector { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+    .weight-btn { padding:5px 12px; border:1.5px solid #e0d0c0; border-radius:8px; cursor:pointer; font-size:12px; font-weight:600; color:var(--text-mid); background:white; transition:all 0.2s; font-family:'DM Sans',sans-serif; }
+    .weight-btn.active { border-color:var(--red); background:var(--red); color:white; }
+    .weight-btn:hover:not(.active) { border-color:var(--red); color:var(--red); }
+
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)} }
+  </style>
+</head>
+<body>
+
+<!-- ── ANNOUNCEMENT BAR ── -->
+<div id="announcement-bar" style="display:none;background:#1a1512;color:#D4A843;text-align:center;padding:9px 16px;font-size:13px;font-weight:700;letter-spacing:1.5px;font-family:'DM Sans',sans-serif;position:relative;z-index:200;border-bottom:2px solid #D4A843">
+  <span id="announcement-text">FREE SHIPPING ABOVE ₹2000/- IN PAN INDIA 🚚</span>
+  <button onclick="document.getElementById('announcement-bar').style.display='none'" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);background:none;border:none;color:rgba(255,255,255,0.7);cursor:pointer;font-size:18px;line-height:1">×</button>
+</div>
+
+<!-- ── ORDER METHOD POPUP ── -->
+<div id="order-popup-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)">
+  <div style="background:white;border-radius:16px;max-width:860px;width:100%;position:relative;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.3)">
+
+    <!-- Close button -->
+    <button onclick="closePopup()" style="position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;background:#1a1512;color:white;border:none;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;z-index:10;font-family:'DM Sans',sans-serif">×</button>
+
+    <!-- Top decorative border -->
+    <div style="height:8px;background:linear-gradient(90deg,#D4A843,#8B1A1A,#D4A843)"></div>
+
+    <!-- Header -->
+    <div style="text-align:center;padding:24px 20px 20px">
+      <div style="font-size:28px;margin-bottom:10px">🪔</div>
+      <h2 id="popup-title" style="font-family:'Cormorant Garamond',serif;font-size:clamp(22px,4vw,34px);font-weight:700;color:#8B1A1A;margin:0">Choose How You'd Like to Order</h2>
+    </div>
+
+    <!-- Two options -->
+    <div class="popup-grid" style="display:grid;grid-template-columns:1fr 1px 1fr;padding:0 32px 40px;gap:0">
+
+      <!-- LEFT option -->
+      <div style="text-align:center;padding:20px 32px 28px">
+        <div style="font-size:52px;margin-bottom:16px">📍</div>
+        <h3 id="popup-left-title" style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:#1a1512;margin:0 0 10px">Delivery in Vizag</h3>
+        <p id="popup-left-desc" style="font-size:14px;color:#4a4540;line-height:1.7;margin:0 0 24px;font-family:'DM Sans',sans-serif">Get fresh sweets delivered from our shop in Dwaraka Nagar, Visakhapatnam</p>
+        <a id="popup-left-btn-link" href="/shop" onclick="closePopup()" style="display:inline-block;background:linear-gradient(135deg,#6B1010,#8B1A1A);color:white;padding:13px 32px;border-radius:30px;text-decoration:none;font-size:14px;font-weight:700;font-family:'DM Sans',sans-serif;transition:all 0.2s">
+          <span id="popup-left-btn">Order Now</span> →
+        </a>
+        <div style="margin-top:12px;font-size:12px;color:#7a7570;font-weight:600;font-family:'DM Sans',sans-serif">🚚 Delivery within hours</div>
+      </div>
+
+      <!-- Divider -->
+      <div style="background:linear-gradient(to bottom,transparent,#e0d0c0,transparent);margin:20px 0"></div>
+
+      <!-- RIGHT option -->
+      <div style="text-align:center;padding:20px 32px 28px">
+        <div style="font-size:52px;margin-bottom:16px">🌍</div>
+        <h3 id="popup-right-title" style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:#1a1512;margin:0 0 10px">Worldwide Delivery</h3>
+        <p id="popup-right-desc" style="font-size:14px;color:#4a4540;line-height:1.7;margin:0 0 24px;font-family:'DM Sans',sans-serif">Sending love across the world? Explore our menu and get sweets delivered to your city.</p>
+        <a id="popup-right-btn-link" href="/shop" onclick="closePopup()" style="display:inline-block;background:linear-gradient(135deg,#6B1010,#8B1A1A);color:white;padding:13px 32px;border-radius:30px;text-decoration:none;font-size:14px;font-weight:700;font-family:'DM Sans',sans-serif;transition:all 0.2s">
+          <span id="popup-right-btn">Order Now</span> →
+        </a>
+        <div style="margin-top:12px;font-size:12px;color:#7a7570;font-weight:600;font-family:'DM Sans',sans-serif">📦 Pan India & International</div>
+      </div>
+    </div>
+
+    <!-- Bottom decorative border -->
+    <div style="height:8px;background:linear-gradient(90deg,#D4A843,#8B1A1A,#D4A843)"></div>
+  </div>
+</div>
+
+<script>
+function closePopup() {
+  document.getElementById('order-popup-overlay').style.display = 'none';
+  // Remember closed for this session
+  sessionStorage.setItem('popup_closed', '1');
+}
+// Close on backdrop click
+document.getElementById('order-popup-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closePopup();
+});
+
+// Load settings and show announcement + popup
+async function loadSiteSettings() {
+  try {
+    const res = await fetch('/api/admin/settings/public');
+    const s = await res.json();
+
+    // Announcement bar
+    if (s.announcement_enabled === '1') {
+      const bar = document.getElementById('announcement-bar');
+      bar.style.display = 'block';
+      bar.style.background = s.announcement_bg || '#1a1512';
+      bar.style.color = s.announcement_color || '#D4A843';
+      document.getElementById('announcement-text').textContent = s.announcement_text || 'FREE SHIPPING ABOVE ₹2000/- IN PAN INDIA 🚚';
+    }
+
+    // Special Offer section
+    const offerSection = document.getElementById('special-offer-section');
+    if (offerSection) {
+      if (s.special_offer_enabled === '1') {
+        offerSection.style.display = 'block';
+        if (s.special_offer_badge) document.getElementById('offer-badge').textContent = s.special_offer_badge;
+        if (s.special_offer_title) document.getElementById('offer-title').textContent = s.special_offer_title;
+        if (s.special_offer_desc) document.getElementById('offer-desc').textContent = s.special_offer_desc;
+        if (s.special_offer_btn1) { const b = document.getElementById('offer-btn1'); b.textContent = s.special_offer_btn1; b.href = s.special_offer_btn1_link || '/shop'; }
+        if (s.special_offer_btn2) { const b = document.getElementById('offer-btn2'); b.textContent = s.special_offer_btn2; b.href = s.special_offer_btn2_link || '/contact'; }
+      } else {
+        offerSection.style.display = 'none';
+      }
+    }
+
+    // Popup - show only once per session
+    if (s.popup_enabled === '1' && !sessionStorage.getItem('popup_closed')) {
+      document.getElementById('popup-title').textContent = s.popup_title || "Choose How You'd Like to Order";
+      document.getElementById('popup-left-title').textContent = s.popup_left_title || 'Delivery in Vizag';
+      document.getElementById('popup-left-desc').textContent = s.popup_left_desc || '';
+      document.getElementById('popup-left-btn').textContent = s.popup_left_btn || 'Order Now';
+      document.getElementById('popup-left-btn-link').href = s.popup_left_link || '/shop';
+      document.getElementById('popup-right-title').textContent = s.popup_right_title || 'Worldwide Delivery';
+      document.getElementById('popup-right-desc').textContent = s.popup_right_desc || '';
+      document.getElementById('popup-right-btn').textContent = s.popup_right_btn || 'Order Now';
+      document.getElementById('popup-right-btn-link').href = s.popup_right_link || '/shop';
+
+      // Show after 1 second
+      setTimeout(() => {
+        document.getElementById('order-popup-overlay').style.display = 'flex';
+      }, 1000);
+    }
+  } catch(e) { console.log('Settings load failed:', e); }
+}
+loadSiteSettings();
+</script>
+
+<!-- PAGE LOADER -->
+<div id="page-loader" class="page-loader">
+  <img src="/images/logo.png" class="loader-logo" onerror="this.style.display='none'" alt="MK"/>
+  <div class="loader-text" style="font-family:'Cormorant Garamond',serif">Mithai<span class="logo-krishna">Krishna</span></div>
+  <div class="loader-sub">EST. 1950 · PURE GHEE SWEETS</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- NAV - NO SEARCH BAR -->
+<nav>
+  <a href="/" class="logo">
+    <img src="/images/logo.png" class="logo-img" onerror="this.style.display='none'" alt="MK"/>
+    <div><div class="logo-text">Mithai<span class="logo-krishna">Krishna</span></div><div class="logo-sub">A TRADITIONAL 1950 PURE GHEE SWEETS</div></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/" class="active">Home</a></li>
+    <li><a href="/shop">Shop</a></li>
+    <li><a href="/orders">My Orders</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+    <div class="nav-icons">
+    <a href="https://instagram.com" target="_blank" class="nav-icon-btn" title="Instagram" aria-label="Instagram">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+    </a>
+    <a href="/search" class="nav-icon-btn" title="Search" aria-label="Search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    </a>
+    <button class="nav-icon-btn" id="nav-auth-btn" onclick="window.location.href='/account'" title="Account" aria-label="Account">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-icon-label" id="nav-user-label"></span>
+    </button>
+    <a href="/cart" class="nav-icon-btn nav-cart-icon" title="Cart" aria-label="Cart">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="cart-badge cart-count" style="position:absolute;top:-6px;right:-6px">0</span>
+    </a>
+  </div>
+</nav>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-items">
+    <div class="trust-item">🧈 100% Pure Ghee</div>
+    <div class="trust-item">🏆 Est. Since 1950</div>
+    <div class="trust-item">🚚 Same Day Delivery in Vizag</div>
+    <div class="trust-item">⭐ 10,000+ Happy Customers</div>
+    <div class="trust-item">🔒 Secure Payments</div>
+  </div>
+</div>
+
+<!-- HERO SLIDER -->
+<div class="slider" id="slider">
+  <!-- Slides injected dynamically from admin banners -->
+  <button class="slider-arrow prev" onclick="changeSlide(-1)">‹</button>
+  <button class="slider-arrow next" onclick="changeSlide(1)">›</button>
+  <div class="slider-dots" id="slider-dots"></div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="section section-white">
+  <div class="section-title reveal">
+    <span class="tag">BROWSE BY TYPE</span>
+    <h2>Our Sweet <em>Categories</em></h2>
+    <div class="gold-divider"></div>
+  </div>
+  <div class="categories-grid reveal" id="categories-grid"><div class="loading"><div class="spinner"></div></div></div>
+</section>
+
+<!-- FEATURED SWEETS -->
+<section class="section">
+  <div class="section-title reveal">
+    <span class="tag">CUSTOMER FAVOURITES</span>
+    <h2>Featured <em>Sweets</em></h2>
+    <div class="gold-divider"></div>
+  </div>
+  <div class="products-grid" id="featured-sweets"><div class="loading" style="grid-column:1/-1"><div class="spinner"></div></div></div>
+  <div style="text-align:center;margin-top:36px"><a href="/shop?type=sweet" class="btn-primary">View All Sweets →</a></div>
+</section>
+
+<!-- FEATURED NAMKEEN -->
+<section class="section section-white">
+  <div class="section-title reveal">
+    <span class="tag">CRISPY & CRUNCHY</span>
+    <h2>Popular <em>Namkeen</em></h2>
+    <div class="gold-divider"></div>
+  </div>
+  <div class="products-grid" id="featured-namkeen"><div class="loading" style="grid-column:1/-1"><div class="spinner"></div></div></div>
+  <div style="text-align:center;margin-top:36px"><a href="/shop?type=namkeen" class="btn-primary">View All Namkeen →</a></div>
+</section>
+
+<!-- STATS -->
+<div class="stats-section" id="stats-section">
+  <div class="stats-grid-home">
+    <div class="stat-item reveal"><div class="stat-num-big" data-target="10000" data-suffix="+">0+</div><div class="stat-label-big">Happy Customers</div></div>
+    <div class="stat-item reveal"><div class="stat-num-big" data-target="75" data-suffix="+">0+</div><div class="stat-label-big">Years of Tradition</div></div>
+    <div class="stat-item reveal"><div class="stat-num-big" data-target="50" data-suffix="+">0+</div><div class="stat-label-big">Sweet Varieties</div></div>
+    <div class="stat-item reveal"><div class="stat-num-big" data-target="1950" data-suffix="">0</div><div class="stat-label-big">Established Since</div></div>
+  </div>
+</div>
+
+<!-- WHY US -->
+<section class="section">
+  <div class="section-title reveal"><span class="tag">WHY CHOOSE US</span><h2>Made with <em>Love & Tradition</em></h2><div class="gold-divider"></div></div>
+  <div class="features-grid">
+    <div class="feature-card reveal"><span class="feature-icon">🧈</span><h3>Pure Ghee Always</h3><p>Every recipe uses only finest cow ghee. No shortcuts, no compromise, no artificial ingredients.</p></div>
+    <div class="feature-card reveal"><span class="feature-icon">👨‍🍳</span><h3>Master Halwais</h3><p>Our mithai artists have been perfecting recipes for 3 generations. Every sweet crafted with care.</p></div>
+    <div class="feature-card reveal"><span class="feature-icon">🚚</span><h3>Fresh Delivery</h3><p>Order before 12 PM and receive fresh mithai at your doorstep by evening in Visakhapatnam.</p></div>
+    <div class="feature-card reveal"><span class="feature-icon">📦</span><h3>Festival Gifting</h3><p>Custom gift boxes for Diwali, Sankranti, weddings and every celebration in between.</p></div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section section-white">
+  <div class="section-title reveal"><span class="tag">WHAT CUSTOMERS SAY</span><h2>Our Happy <em>Customers</em></h2><div class="gold-divider"></div></div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal"><div class="quote-icon">"</div><div class="stars">★★★★★</div><div class="testimonial-text">The Kaju Katli is absolutely divine! Tastes exactly like the ones my grandmother used to make. Pure ghee and perfect sweetness. Ordering for every festival for 5 years now.</div><div class="testimonial-author"><div class="author-avatar">R</div><div><div class="author-name">Ramya Krishnan</div><div class="author-city">📍 Dwaraka Nagar, Vizag</div></div></div></div>
+    <div class="testimonial-card reveal"><div class="quote-icon">"</div><div class="stars">★★★★★</div><div class="testimonial-text">Ordered 5kg of assorted sweets for my son's wedding. Delivered on time, beautifully packed, and guests couldn't stop praising. MithaiKrishna never disappoints!</div><div class="testimonial-author"><div class="author-avatar">S</div><div><div class="author-name">Srinivas Rao</div><div class="author-city">📍 MVP Colony, Vizag</div></div></div></div>
+    <div class="testimonial-card reveal"><div class="quote-icon">"</div><div class="stars">★★★★★</div><div class="testimonial-text">The Aloo Bhujia and Mixture are addictive! Freshness is unmatched — you can actually taste the difference from store-bought. Will keep ordering forever!</div><div class="testimonial-author"><div class="author-avatar">P</div><div><div class="author-name">Priya Lakshmi</div><div class="author-city">📍 Seethammadhara, Vizag</div></div></div></div>
+  </div>
+</section>
+
+<!-- CTA - Controlled by admin Site Settings -->
+<section id="special-offer-section" style="background:linear-gradient(135deg,#2C0A0A,var(--red),#A52020);padding:72px 8%;text-align:center;display:none">
+  <div class="slide-badge" style="margin-bottom:20px" id="offer-badge">🎁 SPECIAL OFFER</div>
+  <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,54px);color:white;margin-bottom:16px;line-height:1.15" id="offer-title">Gift the <em style="color:var(--gold)">Sweetness</em> of Tradition</h2>
+  <p style="color:rgba(255,255,255,0.82);max-width:500px;margin:0 auto 30px;font-size:15px;font-weight:400;line-height:1.9" id="offer-desc">Beautifully packed assorted sweet boxes starting at ₹499. Free delivery on orders above ₹2500 in Visakhapatnam!</p>
+  <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+    <a href="/shop" class="btn-gold" id="offer-btn1">Order Gift Box →</a>
+    <a href="/contact" style="border:2px solid rgba(255,255,255,0.45);color:white;padding:13px 28px;border-radius:30px;text-decoration:none;font-weight:600;font-size:14px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.45)'" id="offer-btn2">Bulk Orders</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="background:#f5f0eb;border-top:1px solid #e0d8d0;font-family:'DM Sans',sans-serif">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:32px 5% 24px;border-bottom:1px solid #e0d8d0">
+    <div style="display:flex;align-items:center;gap:18px">
+      <img src="/images/logo.png" style="height:72px;width:72px;object-fit:contain;border-radius:50%;border:2px solid #e0d8d0" onerror="this.style.display='none'"/>
+      <div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:3px;color:#8B1A1A;text-transform:uppercase;margin-bottom:6px">A SWEET TRADITION</div>
+        <p style="font-size:14px;color:#4a4540;line-height:1.7;margin:0;max-width:380px">Rooted in our sweet traditions, we draw inspiration from the cherished practices of our ancestors.</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <span style="font-size:12px;font-weight:700;letter-spacing:2px;color:#7a7570;text-transform:uppercase">FOLLOW US</span>
+      <a href="https://facebook.com" target="_blank" style="width:40px;height:40px;border-radius:50%;background:#1a1512;display:flex;align-items:center;justify-content:center;text-decoration:none" onmouseover="this.style.background='#8B1A1A'" onmouseout="this.style.background='#1a1512'"><svg width="17" height="17" viewBox="0 0 24 24" fill="white"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+      <a href="https://instagram.com" target="_blank" style="width:40px;height:40px;border-radius:50%;background:#1a1512;display:flex;align-items:center;justify-content:center;text-decoration:none" onmouseover="this.style.background='#8B1A1A'" onmouseout="this.style.background='#1a1512'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+      
+      <a href="https://wa.me/919032275566" target="_blank" style="width:40px;height:40px;border-radius:50%;background:#1a1512;display:flex;align-items:center;justify-content:center;text-decoration:none" onmouseover="this.style.background='#25D366'" onmouseout="this.style.background='#1a1512'"><svg width="17" height="17" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
+    </div>
+  </div>
+  <div class="footer-links-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.4fr;gap:32px;padding:40px 8% 48px;align-items:start">
+    <div><h5 style="font-size:11px;font-weight:800;letter-spacing:2px;color:#7a7570;text-transform:uppercase;margin:0 0 18px">PRODUCTS</h5><ul style="list-style:none;padding:0;margin:0"><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">All Products</a></li><li style="margin-bottom:12px"><a href="/shop?type=sweet" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Sweets</a></li><li style="margin-bottom:12px"><a href="/shop?type=namkeen" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Namkeen</a></li><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Gift Boxes</a></li><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Festival Special</a></li></ul></div>
+    <div><h5 style="font-size:11px;font-weight:800;letter-spacing:2px;color:#7a7570;text-transform:uppercase;margin:0 0 18px">SHOP ONLINE</h5><ul style="list-style:none;padding:0;margin:0"><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Visakhapatnam</a></li><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Pan India</a></li><li style="margin-bottom:12px"><a href="/contact" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Bulk &amp; B2B</a></li><li style="margin-bottom:12px"><a href="/contact" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Store Locations</a></li></ul></div>
+    <div><h5 style="font-size:11px;font-weight:800;letter-spacing:2px;color:#7a7570;text-transform:uppercase;margin:0 0 18px">QUICK LINKS</h5><ul style="list-style:none;padding:0;margin:0"><li style="margin-bottom:12px"><a href="/" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Home</a></li><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Shop</a></li><li style="margin-bottom:12px"><a href="/contact" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Contact Us</a></li><li style="margin-bottom:12px"><a href="/orders" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">My Orders</a></li><li style="margin-bottom:12px"><a href="/account" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">My Account</a></li></ul></div>
+    <div><h5 style="font-size:11px;font-weight:800;letter-spacing:2px;color:#7a7570;text-transform:uppercase;margin:0 0 18px">POLICIES</h5><ul style="list-style:none;padding:0;margin:0"><li style="margin-bottom:12px"><a href="/terms" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Privacy Policy</a></li><li style="margin-bottom:12px"><a href="/terms" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Terms &amp; Conditions</a></li><li style="margin-bottom:12px"><a href="/terms" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Shipping Policy</a></li><li style="margin-bottom:12px"><a href="/terms" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Refund Policy</a></li></ul></div>
+    <div><h5 style="font-size:20px;font-weight:600;font-family:'Cormorant Garamond',serif;color:#1a1512;margin:0 0 16px">Corporate Office</h5><div style="font-size:14px;font-weight:700;color:#1a1512;margin-bottom:14px">MithaiKrishna</div><div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;font-size:13px;color:#4a4540;line-height:1.6"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7a7570" stroke-width="2" style="flex-shrink:0;margin-top:2px"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Opp. ANR Shopping Mall,<br>Dwaraka Nagar,<br>Visakhapatnam – 530016</span></div><div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;font-size:13px;color:#4a4540"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7a7570" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.07 3.32 2 2 0 0 1 3.06 1H6a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><a href="tel:+919032275566" style="color:#4a4540;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#4a4540'">+91 90322 75566</a></div><div style="display:flex;gap:12px;align-items:center;font-size:13px;color:#4a4540"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7a7570" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><a href="mailto:mithaikrishna.sales@gmail.com" style="color:#4a4540;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#4a4540'">mithaikrishna.sales@gmail.com</a></div></div>
+  </div>
+  <div style="border-top:1px solid #e0d8d0;padding:20px 8%;text-align:center;font-size:12px;color:#7a7570">
+    © 2026 MithaiKrishna. All rights reserved. Made with ❤️ in Visakhapatnam, Andhra Pradesh.
+  </div>
+</footer>
+
+<!-- AUTH MODAL - NO WHATSAPP TAB -->
+<div class="modal-overlay" id="auth-modal" onclick="if(event.target===this)closeModal('auth-modal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('auth-modal')">×</button>
+    <div style="text-align:center;margin-bottom:22px">
+      <img src="/images/logo.png" style="height:60px;object-fit:contain;border-radius:10px" onerror="this.style.display='none'"/>
+      <h2 style="margin-top:12px;font-family:'Cormorant Garamond',serif;font-size:24px">Welcome to Mithai<span class="logo-krishna">Krishna</span></h2>
+      <p style="font-size:13px;color:var(--text-light);margin-top:4px;font-weight:500">Login or create your account</p>
+    </div>
+    <div style="display:flex;border:2px solid var(--red);border-radius:12px;overflow:hidden;margin-bottom:22px">
+      <button id="tab-login" onclick="switchTab('login')" style="flex:1;padding:11px;border:none;background:var(--red);color:var(--gold);cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:700;font-size:14px">Login</button>
+      <button id="tab-register" onclick="switchTab('register')" style="flex:1;padding:11px;border:none;background:white;color:#888;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px">Register</button>
+    </div>
+    <div id="form-login">
+      <div class="form-group"><label>Email Address</label><input type="email" id="login-email" placeholder="you@email.com" onkeydown="if(event.key==='Enter')handleLogin(event)"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')handleLogin(event)"/></div>
+      <button class="btn-primary" style="width:100%;margin-bottom:10px" onclick="handleLogin(event)">Login →</button>
+      <div style="text-align:center"><a href="/forgot-password" style="font-size:13px;color:var(--red);text-decoration:none;font-weight:700">Forgot Password?</a></div>
+    </div>
+    <div id="form-register" style="display:none">
+      <div class="form-group"><label>Full Name *</label><input id="reg-name" placeholder="Your full name"/></div>
+      <div class="form-group"><label>Email Address *</label><input type="email" id="reg-email" placeholder="you@email.com"/></div>
+      <div class="form-group"><label>Phone Number</label><input id="reg-phone" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="form-group"><label>Password *</label><input type="password" id="reg-password" placeholder="Min 6 characters"/></div>
+      <button class="btn-primary" style="width:100%" onclick="handleRegister(event)">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- FESTIVAL POPUP -->
+<div id="festival-popup" class="festival-popup" style="display:none">
+  <div class="festival-popup-inner">
+    <button class="festival-close" onclick="closeFestivalPopup()">×</button>
+    <span class="emoji">🪔</span>
+    <h2>Special Offer!</h2>
+    <p>Get <strong style="color:var(--gold)">₹50 OFF</strong> on orders above ₹999!<br>Use code: <strong style="color:var(--gold);font-size:18px">MITHAI999</strong></p>
+    <p style="font-size:12px;color:rgba(255,255,255,0.65);margin-top:6px">Plus free delivery automatically on all orders above ₹2500</p>
+    <a href="/shop" onclick="closeFestivalPopup()" class="btn-gold" style="display:inline-block;text-decoration:none">Shop Now →</a>
+    <div style="margin-top:14px"><button onclick="closeFestivalPopup()" style="background:none;border:none;color:rgba(255,255,255,0.55);cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif">No thanks</button></div>
+  </div>
+</div>
+
+<!-- FLOATING BUTTONS -->
+
+<button id="back-top-btn" class="back-top" title="Back to top">↑</button>
+
+<div id="cookie-bar" class="cookie-bar" style="display:none">
+  <span>🍪 We use cookies to improve your experience. <a href="/terms">Learn more</a></span>
+  <button class="cookie-btn" onclick="acceptCookies()">Accept</button>
+</div>
+
+<script src="/js/main.js"></script>
+<script src="/js/enhancements.js"></script>
+<script>
+// ── DYNAMIC BANNER SLIDER ──
+const FALLBACK_BANNERS = [
+  { title:'Taste the <em>Tradition</em> of Pure Mithai', subtitle:'Three generations of handcrafted Indian sweets — made fresh daily with pure cow ghee and age-old recipes from Visakhapatnam.', badge:'✨ PURE GHEE · HANDCRAFTED · EST. 1950', cta_text:'🍬 Shop Sweets', cta_link:'/shop?type=sweet', cta2_text:'🥨 Shop Namkeen', cta2_link:'/shop?type=namkeen', emoji:'🍬', bg_color:'slide-1' },
+  { title:'Premium <em>Kaju</em> Delights', subtitle:'Our signature Kaju Katli and Kaju Barfi — crafted with finest cashews and silver leaf. Perfect for gifting.', badge:'⭐ PREMIUM COLLECTION', cta_text:'Shop Kaju Sweets →', cta_link:'/shop?type=sweet', emoji:'💎', bg_color:'slide-2' },
+  { title:'Crispy & <em>Crunchy</em> Namkeen', subtitle:'From Aloo Bhujia to Chakli — our freshly made namkeen collection brings the perfect savory crunch to every occasion.', badge:'🥨 FRESHLY MADE DAILY', cta_text:'🥨 Explore Namkeen', cta_link:'/shop?type=namkeen', emoji:'🥨', bg_color:'slide-3' },
+  { title:'Gift the <em>Sweetness</em> of Tradition', subtitle:'Beautiful assorted sweet boxes for Diwali, Sankranti, weddings and every celebration. Boxes starting at ₹499.', badge:'🎁 FESTIVAL SPECIAL', cta_text:'Order Gift Box →', cta_link:'/shop', cta2_text:'Bulk Orders', cta2_link:'/contact', emoji:'🎁', bg_color:'slide-4' }
+];
+
+let cur = 0, slides = [], dots = [], auto;
+
+function goSlide(n) {
+  if (!slides.length) return;
+  slides[cur].classList.remove('active'); dots[cur].classList.remove('active');
+  cur = (n + slides.length) % slides.length;
+  slides[cur].classList.add('active'); dots[cur].classList.add('active');
+}
+function changeSlide(d) { clearInterval(auto); goSlide(cur+d); auto = setInterval(() => changeSlide(1), 5500); }
+
+async function loadBanners() {
+  const slider = document.getElementById('slider');
+  const dotsEl = document.getElementById('slider-dots');
+  let banners = [];
+  try {
+    const res = await fetch('/api/admin/banners/all');
+    const data = await res.json();
+    banners = data.filter(b => b.is_active);
+  } catch(e) {}
+  if (!banners.length) banners = FALLBACK_BANNERS;
+  const prevBtn = slider.querySelector('.prev');
+  banners.forEach((b, i) => {
+    const slide = document.createElement('div');
+    const hasImage = !!(b.image && b.image.trim());
+    slide.className = `slide ${hasImage ? '' : (b.bg_color||'slide-1')}${i===0?' active':''}`;
+    if (hasImage) {
+      slide.style.backgroundImage = `linear-gradient(90deg, rgba(10,5,5,0.82) 0%, rgba(10,5,5,0.55) 50%, rgba(10,5,5,0.25) 100%), url('${b.image}')`;
+      slide.style.backgroundSize = 'cover';
+      slide.style.backgroundPosition = 'center';
+    }
+    slide.innerHTML = `
+      <div class="slide-content">
+        ${b.badge ? `<div class="slide-badge">${b.badge}</div>` : ''}
+        <h1>${(b.title||'').replace(/\*(.*?)\*/g,'<em>$1</em>')}</h1>
+        ${b.subtitle ? `<p>${b.subtitle}</p>` : ''}
+        <div class="slide-btns">
+          ${b.cta_text ? `<a href="${b.cta_link||'/shop'}" class="btn-gold">${b.cta_text}</a>` : ''}
+          ${b.cta2_text ? `<a href="${b.cta2_link||'/shop'}" class="btn-outline">${b.cta2_text}</a>` : ''}
+        </div>
+      </div>
+      ${hasImage ? '' : `<div class="slide-visual">
+        <div style="text-align:center">
+          <div style="font-size:130px;filter:drop-shadow(0 10px 30px rgba(0,0,0,0.4));animation:float 3s ease-in-out infinite ${i*0.5}s">${b.emoji||'🍬'}</div>
+        </div>
+      </div>`}`;
+    slider.insertBefore(slide, prevBtn);
+    const dot = document.createElement('button');
+    dot.className = 'dot' + (i===0?' active':'');
+    dot.onclick = () => goSlide(i);
+    dotsEl.appendChild(dot);
+  });
+  slides = Array.from(slider.querySelectorAll('.slide'));
+  dots = Array.from(dotsEl.querySelectorAll('.dot'));
+  auto = setInterval(() => changeSlide(1), 5500);
+}
+loadBanners();
+
+// PRODUCTS
+api('/products/categories').then(cats => {
+  document.getElementById('categories-grid').innerHTML = cats.map(c => `
+    <a href="/shop?cat=${c.id}" class="cat-card">
+      <span class="emoji">${c.image||'🍬'}</span>
+      <span>${c.name}</span>
+    </a>`).join('') || '<p>No categories</p>';
+});
+
+function getNamkeenEmoji(name) {
+  const n = name.toLowerCase();
+  if (n.includes('cashew')) return '🥜';
+  if (n.includes('mixture') || n.includes('mix')) return '🌀';
+  if (n.includes('peanut') || n.includes('groundnut')) return '🥜';
+  if (n.includes('chakli') || n.includes('muruku') || n.includes('jantik')) return '🌀';
+  if (n.includes('chegodi') || n.includes('chekkalu')) return '🫓';
+  if (n.includes('boondi')) return '🟡';
+  if (n.includes('sev') || n.includes('karampusa')) return '🍜';
+  if (n.includes('puvvulu')) return '🌸';
+  if (n.includes('nimki') || n.includes('mathri')) return '🫓';
+  if (n.includes('ribbon') || n.includes('pakoda')) return '🎀';
+  if (n.includes('gavalu') || n.includes('bellam')) return '🍯';
+  return '🥨';
+}
+
+async function loadFeatured(type, containerId) {
+  const prods = await api('/products?featured=1&type='+type+'&limit=8');
+  if (!Array.isArray(prods) || !prods.length) {
+    const el = document.getElementById(containerId);
+    if (el) el.innerHTML = '<p style="color:var(--text-light);grid-column:1/-1;text-align:center;padding:24px;font-weight:600">No products found</p>';
+    return;
+  }
+  // Load variants - try bulk first, fall back to individual
+  const varMap = {};
+  try {
+    const ids = prods.map(p=>p.id).join(',');
+    const bulk = await api('/variants/bulk?ids='+ids);
+    if (bulk && typeof bulk === 'object' && !bulk.error) {
+      Object.assign(varMap, bulk);
+    } else {
+      // Fallback: load individually
+      await Promise.all(prods.map(async p => {
+        const v = await api('/variants/'+p.id);
+        if (Array.isArray(v) && v.length) varMap[p.id] = v;
+      }));
+    }
+  } catch(e) {
+    // Fallback to individual calls
+    await Promise.all(prods.map(async p => {
+      const v = await api('/variants/'+p.id);
+      if (Array.isArray(v) && v.length) varMap[p.id] = v;
+    }));
+  }
+
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  // Store all products in map for safe onclick access
+  prods.forEach(p => { _homeProds[p.id] = p; });
+  const getEmoji = (p) => type === 'namkeen' ? getNamkeenEmoji(p.name) : getSweetEmoji(p.name);
+  el.innerHTML = prods.map(p => {
+    const vars = varMap[p.id] || [];
+    const def = vars[1] || vars[0];
+    return `
+    <div class="product-card">
+      ${p.image ? `<div class="product-thumb"><img src="${p.image}" alt="${p.name}" loading="lazy"/></div>` : `<div class="product-thumb">${getEmoji(p)}</div>`}
+      <div class="product-info">
+        <h3>${p.name}</h3>
+        <p>${(p.description||'').substring(0,55)}${p.description?.length>55?'...':''}</p>
+        ${vars.length ? `<div class="weight-selector" id="ws-${p.id}">
+          ${vars.map((v,i)=>`<button class="weight-btn ${i===1||vars.length===1?'active':''}" onclick="selVar(${p.id},${v.price},'${v.weight}',this)" data-price="${v.price}" data-weight="${v.weight}">${v.weight}</button>`).join('')}
+        </div>` : ''}
+        <div class="product-meta">
+          <div><div class="product-price" id="pp-${p.id}">₹${def?def.price:p.price}</div><div class="product-weight" id="pw-${p.id}">${def?def.weight:p.weight||''}</div></div>
+          <button class="btn-add" onclick="addToCartFromHome(${p.id})">Add</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selVar(pid, price, weight, btn) {
+  document.querySelectorAll('#ws-'+pid+' .weight-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('pp-'+pid).textContent='₹'+price;
+  document.getElementById('pw-'+pid).textContent=weight;
+}
+// Store products in a map for safe access without JSON in onclick
+const _homeProds = {};
+
+function addToCartFromHome(pid) {
+  const product = _homeProds[pid];
+  if (!product) return;
+  const btn = document.querySelector('#ws-'+pid+' .weight-btn.active');
+  const price = btn ? parseFloat(btn.getAttribute('data-price')) : product.price;
+  const weight = btn ? btn.getAttribute('data-weight') : (product.weight||'500g');
+  Cart.add({...product, price, weight});
+}
+
+// Keep addVar for backward compat
+function addVar(pid, product) {
+  _homeProds[pid] = product;
+  addToCartFromHome(pid);
+}
+
+loadFeatured('sweet','featured-sweets');
+loadFeatured('namkeen','featured-namkeen');
+</script>
+</body>
+</html>

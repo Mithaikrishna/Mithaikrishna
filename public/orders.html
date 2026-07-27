@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>My Orders – MithaiKrishna</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="/css/enhancements.css"/>
+  <link rel="stylesheet" href="/css/mobile.css"/>
+</head>
+<body>
+<div id="page-loader" class="page-loader">
+  <img src="/images/logo.png" class="loader-logo" onerror="this.style.display='none'"/>
+  <div class="loader-text">Mithai<span class="logo-krishna">Krishna</span></div>
+  <div class="loader-sub">EST. 1950</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+<nav>
+  <a href="/" class="logo">
+    <img src="/images/logo.png" class="logo-img" onerror="this.style.display='none'" alt="logo"/>
+    <div><div class="logo-text">Mithai<span class="logo-krishna">Krishna</span></div><div class="logo-sub">A TRADITIONAL 1950 PURE GHEE SWEETS</div></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li><li><a href="/shop">Shop</a></li>
+    <li><a href="/search">🔍 Search</a></li>
+    <li><a href="/orders" class="active">My Orders</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+    <div class="nav-icons">
+    <a href="https://instagram.com" target="_blank" class="nav-icon-btn" title="Instagram" aria-label="Instagram">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+    </a>
+    <a href="/search" class="nav-icon-btn" title="Search" aria-label="Search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    </a>
+    <button class="nav-icon-btn" id="nav-auth-btn" onclick="window.location.href='/account'" title="Account" aria-label="Account">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-icon-label" id="nav-user-label"></span>
+    </button>
+    <a href="/cart" class="nav-icon-btn nav-cart-icon" title="Cart" aria-label="Cart">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="cart-badge cart-count" style="position:absolute;top:-6px;right:-6px">0</span>
+    </a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1>My Orders 📦</h1>
+  <p>Track all your sweet deliveries in real-time</p>
+</div>
+
+<section class="section">
+  <div style="max-width:820px;margin:0 auto" id="orders-content">
+    <div class="loading"><div class="spinner"></div>Loading your orders...</div>
+  </div>
+</section>
+
+<div class="modal-overlay" id="auth-modal" onclick="if(event.target===this)closeModal('auth-modal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('auth-modal')">×</button>
+    <div style="text-align:center;margin-bottom:20px">
+      <img src="/images/logo.png" style="height:60px;object-fit:contain;border-radius:8px" onerror="this.style.display='none'"/>
+      <h2 style="margin-top:10px;font-family:'Playfair Display',serif">Welcome to Mithai<span class="logo-krishna">Krishna</span></h2>
+    </div>
+    <!-- Main tabs: Login / Register / WhatsApp -->
+    <div style="display:flex;border:2px solid var(--red);border-radius:12px;overflow:hidden;margin-bottom:20px">
+      <button id="tab-login" onclick="switchTab('login')" style="flex:1;padding:10px;border:none;background:var(--red);color:var(--gold);cursor:pointer;font-family:Nunito,sans-serif;font-weight:800;font-size:13px">📧 Login</button>
+      <button id="tab-register" onclick="switchTab('register')" style="flex:1;padding:10px;border:none;background:white;color:#888;cursor:pointer;font-family:Nunito,sans-serif;font-weight:600;font-size:13px">Register</button>
+      <button id="tab-whatsapp" onclick="switchTab('whatsapp')" style="flex:1;padding:10px;border:none;background:white;color:#888;cursor:pointer;font-family:Nunito,sans-serif;font-weight:600;font-size:13px">📱 WhatsApp</button>
+    </div>
+    <!-- Email Login -->
+    <div id="form-login" style="display:block">
+      <div class="form-group"><label>Email Address</label><input type="email" id="login-email" placeholder="you@email.com" onkeydown="if(event.key==='Enter')handleLogin(event)"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')handleLogin(event)"/></div>
+      <button class="btn-primary" style="width:100%;margin-bottom:10px" onclick="handleLogin(event)">Login →</button>
+      <div style="text-align:center"><a href="/forgot-password" style="font-size:13px;color:var(--red);text-decoration:none;font-weight:700">Forgot Password?</a></div>
+    </div>
+    <!-- Register -->
+    <div id="form-register" style="display:none">
+      <div class="form-group"><label>Full Name *</label><input id="reg-name" placeholder="Your full name"/></div>
+      <div class="form-group"><label>Email Address *</label><input type="email" id="reg-email" placeholder="you@email.com"/></div>
+      <div class="form-group"><label>Phone Number</label><input id="reg-phone" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="form-group"><label>Password * <span style="font-weight:400;color:var(--text-light)">(min 6 chars)</span></label><input type="password" id="reg-password" placeholder="••••••••"/></div>
+      <button class="btn-primary" style="width:100%" onclick="handleRegister(event)">Create Account →</button>
+    </div>
+    <!-- WhatsApp OTP -->
+    <div id="form-whatsapp" style="display:none">
+      <div id="wa-step-1">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="font-size:48px;margin-bottom:8px">📱</div>
+          <p style="font-size:14px;color:var(--text-mid);font-weight:600;line-height:1.7">Login with your WhatsApp number.<br>We'll send you an OTP via WhatsApp!</p>
+        </div>
+        <div class="form-group"><label>WhatsApp Number *</label><input id="wa-phone-input" placeholder="+91 XXXXX XXXXX" onkeydown="if(event.key==='Enter')sendWhatsAppOTP()"/></div>
+        <button id="wa-send-otp-btn" class="btn-primary" style="width:100%;background:linear-gradient(135deg,#25D366,#128C7E)" onclick="sendWhatsAppOTP()">📱 Send OTP via WhatsApp</button>
+        <p style="text-align:center;font-size:12px;color:var(--text-light);margin-top:12px;font-weight:600">OTP valid for 10 minutes</p>
+      </div>
+      <div id="wa-step-2" style="display:none">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="font-size:48px;margin-bottom:8px">✅</div>
+          <p style="font-size:14px;color:var(--text-mid);font-weight:600">OTP sent! Check your WhatsApp</p>
+          <p style="font-size:12px;color:var(--text-light);margin-top:4px" id="wa-phone-display"></p>
+        </div>
+        <div class="form-group"><label>Enter 6-digit OTP</label>
+          <input id="wa-otp-input" placeholder="• • • • • •" maxlength="6" style="text-align:center;font-size:24px;font-weight:800;letter-spacing:8px" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter')verifyWhatsAppOTP()"/>
+        </div>
+        <button id="wa-verify-btn" class="btn-primary" style="width:100%;margin-bottom:12px;background:linear-gradient(135deg,#25D366,#128C7E)" onclick="verifyWhatsAppOTP()">✅ Verify & Login</button>
+        <div style="text-align:center;display:flex;gap:12px;justify-content:center">
+          <button onclick="resendWhatsAppOTP()" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:13px;font-weight:700;font-family:Nunito,sans-serif">↩ Change Number</button>
+          <button onclick="sendWhatsAppOTP()" style="background:none;border:none;color:var(--text-light);cursor:pointer;font-size:13px;font-weight:700;font-family:Nunito,sans-serif">🔄 Resend OTP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer style="background:#f5f0eb;border-top:1px solid #e0d8d0;font-family:'DM Sans',sans-serif">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:32px 5% 24px;border-bottom:1px solid #e0d8d0">
+    <div style="display:flex;align-items:center;gap:18px">
+      <img src="/images/logo.png" style="height:72px;width:72px;object-fit:contain;border-radius:50%;border:2px solid #e0d8d0" onerror="this.style.display='none'"/>
+      <div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:3px;color:#8B1A1A;text-transform:uppercase;margin-bottom:6px">A SWEET TRADITION</div>
+        <p style="font-size:14px;color:#4a4540;line-height:1.7;margin:0;max-width:380px">Rooted in our sweet traditions, we draw inspiration from the cherished practices of our ancestors.</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <span style="font-size:12px;font-weight:700;letter-spacing:2px;color:#7a7570;text-transform:uppercase">FOLLOW US</span>
+      <a href="https://facebook.com" target="_blank" style="width:40px;height:40px;border-radius:50%;background:#1a1512;display:flex;align-items:center;justify-content:center;text-decoration:none" onmouseover="this.style.background='#8B1A1A'" onmouseout="this.style.background='#1a1512'"><svg width="17" height="17" viewBox="0 0 24 24" fill="white"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+      <a href="https://instagram.com" target="_blank" style="width:40px;height:40px;border-radius:50%;background:#1a1512;display:flex;align-items:center;justify-content:center;text-decoration:none" onmouseover="this.style.background='#8B1A1A'" onmouseout="this.style.background='#1a1512'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+      
+      <a href="https://wa.me/919032275566" target="_blank" style="width:40px;height:40px;border-radius:50%;background:#1a1512;display:flex;align-items:center;justify-content:center;text-decoration:none" onmouseover="this.style.background='#25D366'" onmouseout="this.style.background='#1a1512'"><svg width="17" height="17" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
+    </div>
+  </div>
+  <div class="footer-links-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.4fr;gap:32px;padding:40px 8% 48px;align-items:start">
+    <div><h5 style="font-size:11px;font-weight:800;letter-spacing:2px;color:#7a7570;text-transform:uppercase;margin:0 0 18px">PRODUCTS</h5><ul style="list-style:none;padding:0;margin:0"><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">All Products</a></li><li style="margin-bottom:12px"><a href="/shop?type=sweet" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Sweets</a></li><li style="margin-bottom:12px"><a href="/shop?type=namkeen" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Namkeen</a></li><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Gift Boxes</a></li><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Festival Special</a></li></ul></div>
+    <div><h5 style="font-size:11px;font-weight:800;letter-spacing:2px;color:#7a7570;text-transform:uppercase;margin:0 0 18px">SHOP ONLINE</h5><ul style="list-style:none;padding:0;margin:0"><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Visakhapatnam</a></li><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Pan India</a></li><li style="margin-bottom:12px"><a href="/contact" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Bulk &amp; B2B</a></li><li style="margin-bottom:12px"><a href="/contact" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Store Locations</a></li></ul></div>
+    <div><h5 style="font-size:11px;font-weight:800;letter-spacing:2px;color:#7a7570;text-transform:uppercase;margin:0 0 18px">QUICK LINKS</h5><ul style="list-style:none;padding:0;margin:0"><li style="margin-bottom:12px"><a href="/" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Home</a></li><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Shop</a></li><li style="margin-bottom:12px"><a href="/contact" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Contact Us</a></li><li style="margin-bottom:12px"><a href="/orders" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">My Orders</a></li><li style="margin-bottom:12px"><a href="/account" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">My Account</a></li></ul></div>
+    <div><h5 style="font-size:11px;font-weight:800;letter-spacing:2px;color:#7a7570;text-transform:uppercase;margin:0 0 18px">POLICIES</h5><ul style="list-style:none;padding:0;margin:0"><li style="margin-bottom:12px"><a href="/terms" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Privacy Policy</a></li><li style="margin-bottom:12px"><a href="/terms" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Terms &amp; Conditions</a></li><li style="margin-bottom:12px"><a href="/terms" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Shipping Policy</a></li><li style="margin-bottom:12px"><a href="/terms" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Refund Policy</a></li></ul></div>
+    <div><h5 style="font-size:20px;font-weight:600;font-family:'Cormorant Garamond',serif;color:#1a1512;margin:0 0 16px">Corporate Office</h5><div style="font-size:14px;font-weight:700;color:#1a1512;margin-bottom:14px">MithaiKrishna</div><div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;font-size:13px;color:#4a4540;line-height:1.6"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7a7570" stroke-width="2" style="flex-shrink:0;margin-top:2px"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Opp. ANR Shopping Mall,<br>Dwaraka Nagar,<br>Visakhapatnam – 530016</span></div><div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;font-size:13px;color:#4a4540"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7a7570" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.07 3.32 2 2 0 0 1 3.06 1H6a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><a href="tel:+919032275566" style="color:#4a4540;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#4a4540'">+91 90322 75566</a></div><div style="display:flex;gap:12px;align-items:center;font-size:13px;color:#4a4540"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7a7570" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><a href="mailto:mithaikrishna.sales@gmail.com" style="color:#4a4540;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#4a4540'">mithaikrishna.sales@gmail.com</a></div></div>
+  </div>
+  <div style="border-top:1px solid #e0d8d0;padding:20px 8%;text-align:center;font-size:12px;color:#7a7570">
+    © 2026 MithaiKrishna. All rights reserved. Made with ❤️ in Visakhapatnam, Andhra Pradesh.
+  </div>
+</footer>
+
+<script src="/js/main.js"></script>
+<script>
+const STEPS = [
+  { key:'pending',          icon:'🛍️', label:'Order Placed',     desc:'We received your order' },
+  { key:'confirmed',        icon:'✅', label:'Confirmed',         desc:'Order confirmed by store' },
+  { key:'preparing',        icon:'👨‍🍳', label:'Being Prepared',   desc:'Your sweets are being made' },
+  { key:'out_for_delivery', icon:'🚚', label:'Out for Delivery',  desc:'On the way to you' },
+  { key:'delivered',        icon:'🎉', label:'Delivered',         desc:'Enjoy your sweets!' },
+];
+
+const STATUS_ETA = {
+  pending:          'Estimated confirmation: within 30 mins',
+  confirmed:        'Estimated preparation: 1–2 hours',
+  preparing:        'Estimated delivery: 2–4 hours',
+  out_for_delivery: 'Arriving soon! Usually within 1 hour',
+  delivered:        'Delivered successfully 🎉',
+  cancelled:        'This order has been cancelled'
+};
+
+function getStepIdx(status) {
+  const i = STEPS.findIndex(s => s.key === status);
+  return i === -1 ? 0 : i;
+}
+
+function renderProgress(status) {
+  if (status === 'cancelled') return `
+    <div style="background:#FEE2E2;border:1.5px solid #fca5a5;border-radius:14px;padding:18px 20px;text-align:center;color:#991B1B;font-weight:700;font-size:14px;margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:10px">
+      <span style="font-size:22px">❌</span>
+      <div><div style="font-weight:800;font-size:15px">Order Cancelled</div><div style="font-weight:500;opacity:0.8;font-size:13px;margin-top:2px">This order has been cancelled. Contact us if you need help.</div></div>
+    </div>`;
+
+  const idx = getStepIdx(status);
+  const fillPct = idx === 0 ? 0 : Math.min((idx / (STEPS.length - 1)) * 100, 100);
+  const eta = STATUS_ETA[status] || '';
+
+  return `
+    <div class="progress-wrap" style="margin-bottom:20px">
+      <!-- ETA Banner -->
+      <div style="background:${status==='delivered'?'#f0fdf4':status==='out_for_delivery'?'#fff7ed':'#fefce8'};border:1.5px solid ${status==='delivered'?'#86efac':status==='out_for_delivery'?'#fed7aa':'#fde68a'};border-radius:10px;padding:10px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:18px">${status==='delivered'?'🎉':status==='out_for_delivery'?'🚚':status==='preparing'?'👨‍🍳':'⏱️'}</span>
+        <div style="font-size:13px;font-weight:600;color:#1a1512">${eta}</div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div style="position:relative;padding:0 16px">
+        <div class="progress-steps">
+          <div class="progress-fill" style="width:calc(${fillPct}% - 32px)"></div>
+          ${STEPS.map((s,i) => {
+            const done = i < idx;
+            const current = i === idx;
+            return `<div class="step ${done?'done':current?'current':''}">
+              <div class="step-icon" style="${done?'background:var(--red);border-color:var(--red);color:white':current?'background:var(--gold);border-color:var(--gold);color:var(--red)':'background:#f0e8e0;border-color:#e0d0c0;color:#9a8a7a'}">
+                ${done ? '✓' : s.icon}
+              </div>
+              <div class="step-label" style="font-size:10px;color:${done||current?'var(--text-dark)':'var(--text-light)'};font-weight:${done||current?700:500};margin-top:6px;text-align:center;line-height:1.3">
+                ${s.label}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function getBadgeStyle(status) {
+  const map = {
+    pending:         'background:#FFF3CD;color:#856404;border:1px solid #fde68a',
+    confirmed:       'background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe',
+    preparing:       'background:#ffedd5;color:#c2410c;border:1px solid #fed7aa',
+    out_for_delivery:'background:#dcfce7;color:#15803d;border:1px solid #86efac',
+    delivered:       'background:#dcfce7;color:#15803d;border:1px solid #86efac',
+    cancelled:       'background:#fee2e2;color:#991b1b;border:1px solid #fca5a5',
+  };
+  return map[status] || 'background:#f5f5f5;color:#333;border:1px solid #ddd';
+}
+
+function getStatusLabel(status) {
+  const map = {
+    pending:          '⏳ Pending',
+    confirmed:        '✅ Confirmed',
+    preparing:        '👨‍🍳 Preparing',
+    out_for_delivery: '🚚 Out for Delivery',
+    delivered:        '🎉 Delivered',
+    cancelled:        '❌ Cancelled'
+  };
+  return map[status] || status;
+}
+
+const _orderMap = {};
+
+function reorderById(orderId) {
+  const items = _orderMap[orderId];
+  if (items) reorder(items);
+}
+
+async function reorder(items) {
+  items.forEach(item => Cart.add({ id:item.product_id, name:item.name, price:item.price, weight:item.weight||'', image:item.image||'' }));
+  showToast('🛒 Items added to cart!');
+  setTimeout(() => window.location.href = '/cart', 1500);
+}
+
+async function loadCustomerOrders() {
+  const content = document.getElementById('orders-content');
+  content.innerHTML = '<div class="loading"><div class="spinner"></div>Loading orders...</div>';
+  const orders = await api('/orders/my');
+  if (!orders || orders.error || !orders.length) {
+    content.innerHTML = '<div style="text-align:center;padding:40px"><div style="font-size:48px">📦</div><p style="color:var(--text-light);margin-top:16px">No orders found for admin account</p></div>';
+    return;
+  }
+  renderOrders(orders, content);
+}
+
+async function loadOrders() {
+  const content = document.getElementById('orders-content');
+  if (!Auth.isLoggedIn()) {
+    window.location.href = '/account?return=/orders';
+    return;
+  }
+  content.innerHTML = '<div class="loading"><div class="spinner"></div>Loading your orders...</div>';
+  
+  // Warn if admin is viewing customer orders page
+  const currentUser = Auth.getUser();
+  if (currentUser && ['admin','manager','staff'].includes(currentUser.role)) {
+    content.innerHTML = `
+      <div style="background:#fff3cd;border:1.5px solid #ffc107;border-radius:12px;padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;gap:14px">
+        <span style="font-size:28px">⚠️</span>
+        <div>
+          <div style="font-size:15px;font-weight:800;color:#856404">You're logged in as Admin</div>
+          <div style="font-size:13px;color:#856404;margin-top:4px">This page shows customer orders. To manage all orders, go to the <a href="/admin" style="color:#8B1A1A;font-weight:700">Admin Panel →</a></div>
+          <button onclick="loadCustomerOrders()" style="margin-top:10px;background:#8B1A1A;color:white;border:none;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif">View My Admin Orders Anyway</button>
+        </div>
+      </div>`;
+    return;
+  }
+  
+  const orders = await api('/orders/my');
+
+  // Handle API error
+  if (!orders || orders.error) {
+    content.innerHTML = `
+      <div style="text-align:center;padding:72px 20px">
+        <div style="font-size:60px;margin-bottom:20px">⚠️</div>
+        <h2 style="font-family:'Cormorant Garamath',serif;color:var(--text-dark);margin-bottom:12px">Could not load orders</h2>
+        <p style="color:var(--text-light);margin-bottom:28px;font-size:15px">${orders?.error === 'Session expired' ? 'Your session expired. Please log in again.' : 'Something went wrong. Please try refreshing.'}</p>
+        <a href="/account" class="btn-primary">Log In Again →</a>
+      </div>`;
+    return;
+  }
+
+  if (!orders.length) {
+    content.innerHTML = `
+      <div style="text-align:center;padding:72px 20px">
+        <div style="font-size:80px;margin-bottom:20px">📦</div>
+        <h2 style="font-family:'Cormorant Garamath',serif;color:var(--text-dark);margin-bottom:12px">No orders yet!</h2>
+        <p style="color:var(--text-light);margin-bottom:28px;font-size:15px">Start your sweet journey today</p>
+        <a href="/shop" class="btn-primary">Shop Now →</a>
+      </div>`;
+    return;
+  }
+  renderOrders(orders, content);
+}
+
+function toggleOrderDetail(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const isOpen = el.style.display !== 'none';
+  // Close all others first
+  document.querySelectorAll('.order-detail-body').forEach(e => {
+    e.style.display = 'none';
+    // reset arrow
+    const arrow = e.previousElementSibling?.querySelector('.expand-arrow');
+    if (arrow) arrow.textContent = '▼';
+  });
+  if (!isOpen) {
+    el.style.display = 'block';
+    const arrow = el.previousElementSibling?.querySelector('.expand-arrow');
+    if (arrow) arrow.textContent = '▲';
+  }
+}
+
+function renderOrders(orders, content) {
+  try {
+  // Store all orders in map for safe onclick access
+  orders.forEach(o => { _orderMap[o.id] = o.items; });
+  content.innerHTML = orders.map(order => {
+    const orderId = '#MK-' + String(order.id).padStart(5,'0');
+    const date = new Date(order.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+    const time = new Date(order.created_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    const isDelivered = order.status === 'delivered';
+    const isCancelled = order.status === 'cancelled';
+
+    return `
+    <div class="order-card" style="margin-bottom:24px;border-radius:18px;overflow:hidden;box-shadow:0 2px 16px rgba(139,26,26,0.08);border:1.5px solid #f0e0d0;background:white;transition:all 0.25s" onmouseover="this.style.boxShadow='0 8px 32px rgba(139,26,26,0.13)'" onmouseout="this.style.boxShadow='0 2px 16px rgba(139,26,26,0.08)'">
+
+      <!-- ORDER HEADER (click to expand/collapse) -->
+      <div onclick="toggleOrderDetail('od-${order.id}')" style="background:linear-gradient(135deg,#2C0808,var(--red));padding:18px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;cursor:pointer">
+        <div>
+          <div style="font-weight:800;color:white;font-size:18px;font-family:'DM Sans',sans-serif;letter-spacing:1px">${orderId} <span class="expand-arrow" style="font-size:12px;opacity:0.7;margin-left:6px">▼</span></div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.7);margin-top:3px;font-weight:500">📅 ${date} at ${time}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="${getBadgeStyle(order.status)};padding:7px 16px;border-radius:20px;font-size:12px;font-weight:800;font-family:'DM Sans',sans-serif">${getStatusLabel(order.status)}</span>
+          <span style="background:rgba(255,255,255,0.15);color:white;padding:7px 14px;border-radius:20px;font-size:13px;font-weight:800">₹${order.total_amount}</span>
+        </div>
+      </div>
+
+      <!-- COLLAPSIBLE DETAIL BODY (hidden by default, one open at a time) -->
+      <div class="order-detail-body" id="od-${order.id}" style="display:none">
+
+      <!-- TRACKING PROGRESS -->
+      <div style="padding:20px 24px 0">
+        ${renderProgress(order.status)}
+      </div>
+
+      <!-- TRACKING NUMBER (if set by admin) -->
+      ${order.tracking_number ? `
+      <div style="margin:0 24px 16px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #86efac;border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:14px">
+        <div style="width:40px;height:40px;background:#16a34a;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📦</div>
+        <div>
+          <div style="font-size:11px;font-weight:800;color:#166534;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Tracking Information</div>
+          <div style="font-size:14px;font-weight:700;color:#1a1512">
+            ${order.courier ? `<span style="color:#16a34a">${order.courier}</span> · ` : ''}
+            Tracking #: <span style="color:var(--red);font-weight:800">${order.tracking_number}</span>
+          </div>
+        </div>
+      </div>` : ''}
+
+      <!-- ITEMS LIST -->
+      <div style="margin:0 24px 16px">
+        <div style="font-size:11px;font-weight:800;color:var(--text-light);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px">Items Ordered</div>
+        <div style="background:#faf8f5;border-radius:12px;overflow:hidden;border:1px solid #f0e8e0">
+          ${order.items.map(i => `
+          <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #f0e8e0">
+            <div style="width:38px;height:38px;background:linear-gradient(135deg,#fff5ee,#ffeadb);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">
+              ${i.image ? `<img src="${i.image}" style="width:100%;height:100%;object-fit:cover;border-radius:8px" onerror="this.outerHTML='${getSweetEmoji(i.name)}'"/>` : getSweetEmoji(i.name)}
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;font-weight:700;color:var(--text-dark)">${i.name}</div>
+              <div style="font-size:11px;color:var(--text-light);font-weight:500">${i.weight||'500g'} × ${i.quantity}</div>
+            </div>
+            <div style="font-size:14px;font-weight:800;color:var(--red);flex-shrink:0">₹${i.price * i.quantity}</div>
+          </div>`).join('')}
+          <!-- Discount row if applicable -->
+          ${order.discount_amount > 0 ? `
+          <div style="display:flex;justify-content:space-between;padding:10px 14px;background:#f0fdf4;border-bottom:1px solid #f0e8e0">
+            <span style="font-size:13px;font-weight:700;color:#16a34a">🎟️ Coupon Discount ${order.coupon_code ? '('+order.coupon_code+')' : ''}</span>
+            <span style="font-size:13px;font-weight:800;color:#16a34a">−₹${order.discount_amount}</span>
+          </div>` : ''}
+          <div style="display:flex;justify-content:space-between;padding:11px 14px;background:#fff8f5">
+            <span style="font-size:13px;font-weight:700;color:var(--text-dark)">Total Paid</span>
+            <span style="font-size:15px;font-weight:800;color:var(--red)">₹${order.total_amount}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DELIVERY & PAYMENT INFO -->
+      <div style="margin:0 24px 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div style="background:#faf8f5;border-radius:10px;padding:12px 14px;border:1px solid #f0e8e0">
+          <div style="font-size:10px;font-weight:800;color:var(--text-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">📍 Delivery Address</div>
+          <div style="font-size:12px;font-weight:600;color:var(--text-dark);line-height:1.5">${order.delivery_address || '—'}</div>
+          <div style="font-size:11px;color:var(--text-light);margin-top:4px">📞 ${order.phone || '—'}</div>
+        </div>
+        <div style="background:#faf8f5;border-radius:10px;padding:12px 14px;border:1px solid #f0e8e0">
+          <div style="font-size:10px;font-weight:800;color:var(--text-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">💳 Payment</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text-dark)">${({cod:'💵 Cash on Delivery',upi:'📱 UPI',online:'💳 Card/Net Banking',wallet:'👛 Wallet'})[order.payment_method]||order.payment_method||'COD'}</div>
+          <div style="font-size:11px;color:${isDelivered?'#16a34a':'var(--text-light)'};font-weight:600;margin-top:4px">${isDelivered?'✅ Payment Complete':'Pending on delivery'}</div>
+        </div>
+      </div>
+
+      </div> <!-- end collapsible body -->
+
+      <!-- ACTION BUTTONS (always visible) -->
+      <div style="padding:14px 24px 18px;display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid #f0e0d0">
+        <a href="/track?id=${order.id}" class="btn-reorder" style="text-decoration:none">📦 Track</a>
+        <button onclick='reorderById(${order.id})' class="btn-reorder">🔄 Reorder</button>
+        ${isDelivered
+          ? (() => {
+              const deliveredAt = new Date(order.updated_at).getTime();
+              const hoursAgo = (Date.now() - deliveredAt) / (1000 * 60 * 60);
+              const withinWindow = hoursAgo <= 24;
+              return withinWindow
+                ? `<button onclick='openTicket(${order.id},"${orderId}","${order.status}")' style="background:white;color:#d97706;border:1.5px solid #d97706;padding:7px 16px;border-radius:9px;cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;font-weight:700;transition:all 0.2s" onmouseover="this.style.background='#fff7ed'" onmouseout="this.style.background='white'">⚠️ Report Issue</button>`
+                : '';
+            })()
+          : isCancelled
+          ? `<button onclick='openTicket(${order.id},"${orderId}","${order.status}")' style="background:white;color:#d97706;border:1.5px solid #d97706;padding:7px 16px;border-radius:9px;cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;font-weight:700">💰 Refund Query</button>`
+          : `<button onclick='openTicket(${order.id},"${orderId}","${order.status}")' style="background:white;color:#d97706;border:1.5px solid #d97706;padding:7px 16px;border-radius:9px;cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;font-weight:700;transition:all 0.2s" onmouseover="this.style.background='#fff7ed'" onmouseout="this.style.background='white'">🎫 Need Help?</button>`
+        }
+
+      </div>
+    </div>`;
+  }).join('');
+  } catch(renderErr) {
+    console.error('Orders render error:', renderErr);
+    content.innerHTML = `
+      <div style="text-align:center;padding:48px 20px">
+        <div style="font-size:48px;margin-bottom:16px">⚠️</div>
+        <h3 style="color:var(--text-dark);font-family:'Cormorant Garamond',serif;font-size:22px;margin-bottom:8px">Could not display orders</h3>
+        <p style="color:var(--text-light);font-size:14px;margin-bottom:20px">Error: ${renderErr.message}</p>
+        <button onclick="location.reload()" class="btn-primary">🔄 Retry</button>
+      </div>`;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', loadOrders);
+</script>
+
+<button id="back-top-btn" class="back-top">↑</button>
+<script src="/js/enhancements.js"></script>
+
+
+<!-- SUPPORT TICKET MODAL -->
+<div class="modal-overlay" id="ticket-modal" onclick="if(event.target===this)closeModal('ticket-modal')">
+  <div class="modal" style="max-width:520px">
+    <button class="modal-close" onclick="closeModal('ticket-modal')">×</button>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px">
+      <div style="width:46px;height:46px;background:linear-gradient(135deg,#d97706,#f59e0b);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🎫</div>
+      <div>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--text-dark);margin:0">Raise a Support Ticket</h2>
+        <p style="font-size:13px;color:var(--text-light);margin:2px 0 0;font-weight:500">We'll respond within 24 hours</p>
+      </div>
+    </div>
+    <div id="tk-order-badge" style="background:#fff8f0;border:1.5px solid #fed7aa;border-radius:10px;padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:18px">📦</span>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:#9a6500;text-transform:uppercase;letter-spacing:1px">Regarding Order</div>
+        <div id="tk-order-id-label" style="font-size:15px;font-weight:800;color:var(--text-dark)"></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Your Name *</label>
+      <input id="tk-name" placeholder="Your full name"/>
+    </div>
+    <div class="form-group">
+      <label>Email Address *</label>
+      <input type="email" id="tk-email" placeholder="your@email.com"/>
+    </div>
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input id="tk-phone" placeholder="+91 XXXXX XXXXX"/>
+    </div>
+    <div class="form-group">
+      <label>What's the issue?</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px" id="tk-subject-pills">
+        <button class="tk-pill active" onclick="selectPill(this,'Order not delivered')">📦 Not Delivered</button>
+        <button class="tk-pill" onclick="selectPill(this,'Wrong item received')">❌ Wrong Item</button>
+        <button class="tk-pill" onclick="selectPill(this,'Quality issue with product')">⭐ Quality Issue</button>
+        <button class="tk-pill" onclick="selectPill(this,'Want to cancel order')">🚫 Cancel Order</button>
+        <button class="tk-pill" onclick="selectPill(this,'Refund request')">💸 Refund Request</button>
+        <button class="tk-pill" onclick="selectPill(this,'Other')">💬 Other</button>
+      </div>
+      <input id="tk-subject" placeholder="Or type your subject..."/>
+    </div>
+    <div class="form-group">
+      <label>Describe the issue *</label>
+      <textarea id="tk-message" rows="4" placeholder="Please describe your issue in detail so we can help you quickly..." style="resize:vertical"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Priority</label>
+      <select id="tk-priority">
+        <option value="normal">🟡 Normal — Will respond within 24 hours</option>
+        <option value="high">🔴 High — Urgent issue, respond ASAP</option>
+      </select>
+    </div>
+    <div id="tk-error" style="background:#fff0f0;border:1px solid #fca5a5;color:#dc2626;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;display:none;margin-bottom:14px"></div>
+    <div id="tk-success" style="background:#f0fdf4;border:1px solid #86efac;color:#16a34a;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;display:none;margin-bottom:14px"></div>
+    <input type="hidden" id="tk-order-id"/>
+    <button class="btn-primary" style="width:100%;padding:14px;font-size:15px" id="tk-submit-btn" onclick="submitTicket()">🎫 Submit Support Ticket</button>
+    <p style="text-align:center;font-size:12px;color:var(--text-light);margin-top:12px;font-weight:500">
+      Our team replies within 24 hours. Urgent? Call <a href="tel:+919032275566" style="color:var(--red);font-weight:700">+91 90322 75566</a>
+    </p>
+  </div>
+</div>
+
+<style>
+.tk-pill { padding:7px 14px; border:1.5px solid #e8d8c8; border-radius:20px; background:white; cursor:pointer; font-size:12px; font-weight:600; color:var(--text-dark); font-family:'DM Sans',sans-serif; transition:all 0.18s; }
+.tk-pill:hover { border-color:var(--red); color:var(--red); }
+.tk-pill.active { background:var(--red); color:white; border-color:var(--red); }
+</style>
+
+<script>
+function openTicket(orderId, orderLabel, orderStatus) {
+  const u = Auth.getUser() || {};
+  document.getElementById('tk-order-id').value = orderId;
+  document.getElementById('tk-order-id-label').textContent = orderLabel + ' · ' + (orderStatus||'pending').toUpperCase();
+  document.getElementById('tk-name').value = u.name || '';
+  document.getElementById('tk-email').value = u.email || '';
+  document.getElementById('tk-phone').value = u.phone || '';
+  document.getElementById('tk-subject').value = 'Order not delivered';
+  document.getElementById('tk-message').value = '';
+  document.getElementById('tk-priority').value = 'normal';
+  document.getElementById('tk-error').style.display = 'none';
+  document.getElementById('tk-success').style.display = 'none';
+  document.getElementById('tk-submit-btn').textContent = '🎫 Submit Support Ticket';
+  document.getElementById('tk-submit-btn').disabled = false;
+  document.getElementById('tk-submit-btn').style.display = 'block';
+  document.querySelectorAll('.tk-pill').forEach(p => p.classList.remove('active'));
+  document.querySelector('.tk-pill').classList.add('active');
+  openModal('ticket-modal');
+}
+
+function selectPill(btn, subject) {
+  document.querySelectorAll('.tk-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tk-subject').value = subject;
+}
+
+async function submitTicket() {
+  const name     = document.getElementById('tk-name').value.trim();
+  const email    = document.getElementById('tk-email').value.trim();
+  const phone    = document.getElementById('tk-phone').value.trim();
+  const subject  = document.getElementById('tk-subject').value.trim();
+  const message  = document.getElementById('tk-message').value.trim();
+  const priority = document.getElementById('tk-priority').value;
+  const orderId  = document.getElementById('tk-order-id').value;
+  const errEl    = document.getElementById('tk-error');
+  const sucEl    = document.getElementById('tk-success');
+  const btn      = document.getElementById('tk-submit-btn');
+  errEl.style.display = 'none'; sucEl.style.display = 'none';
+  if (!name)    { errEl.textContent = '⚠️ Please enter your name'; errEl.style.display = 'block'; return; }
+  if (!email)   { errEl.textContent = '⚠️ Please enter your email'; errEl.style.display = 'block'; return; }
+  if (!message) { errEl.textContent = '⚠️ Please describe your issue'; errEl.style.display = 'block'; return; }
+  btn.textContent = 'Submitting...'; btn.disabled = true;
+  const fullSubject = orderId ? '[Order #MK-' + String(orderId).padStart(5,'0') + '] ' + subject : subject;
+  const data = await api('/admin/tickets', 'POST', {
+    name, email, phone, subject: fullSubject, message, priority,
+    user_id: Auth.getUser()?.id || null
+  });
+  btn.textContent = '🎫 Submit Support Ticket'; btn.disabled = false;
+  if (data.success) {
+    sucEl.textContent = '✅ Ticket submitted! We will respond to ' + email + ' within 24 hours.';
+    sucEl.style.display = 'block';
+    document.getElementById('tk-message').value = '';
+    btn.style.display = 'none';
+    setTimeout(() => { closeModal('ticket-modal'); }, 3000);
+  } else {
+    errEl.textContent = '❌ ' + (data.error || 'Something went wrong. Please try again.');
+    errEl.style.display = 'block';
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Cart – MithaiKrishna</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="/css/enhancements.css"/>
+  <link rel="stylesheet" href="/css/mobile.css"/>
+  <style>
+    .cart-grid { display:grid; grid-template-columns:1fr 380px; gap:28px; align-items:start; }
+    .empty-cart { text-align:center; padding:80px 20px; }
+    .empty-cart .icon { font-size:80px; margin-bottom:20px; display:block; }
+    .delivery-check-box { background:#F0FFF0; border:1.5px solid #22c55e; border-radius:12px; padding:16px; margin-top:16px; }
+    .delivery-check-box.error { background:#FFF0F0; border-color:#ef4444; }
+    .pincode-row { display:flex; gap:8px; margin-top:10px; }
+    .pincode-row input { flex:1; padding:10px 14px; border:2px solid #e0d0c0; border-radius:10px; font-family:Nunito,sans-serif; font-size:14px; font-weight:600; outline:none; color:var(--text-dark); }
+    .pincode-row input:focus { border-color:var(--red); }
+    .pincode-row button { background:var(--red); color:white; border:none; padding:10px 18px; border-radius:10px; cursor:pointer; font-family:Nunito,sans-serif; font-weight:700; font-size:13px; white-space:nowrap; }
+    @media(max-width:768px) { .cart-grid{grid-template-columns:1fr} }
+    @media(max-width:480px) { .cart-grid{gap:12px;} .cart-container{padding:0 3%;} }
+    @media(max-width:640px) {
+      .cart-item { flex-wrap:nowrap; gap:8px; padding:12px 10px; }
+      .cart-item-thumb { width:60px; height:60px; font-size:26px; }
+      .cart-item-info { flex:1; min-width:0; overflow:hidden; }
+      .cart-item-info h4 { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .cart-item-info p { font-size:11px; }
+      .qty-controls { gap:4px; }
+      .qty-btn { width:24px; height:24px; font-size:12px; }
+      .qty-num { min-width:16px; font-size:12px; }
+      .cart-remove { font-size:14px; padding:2px; }
+    }
+  </style>
+</head>
+<body>
+<div id="page-loader" class="page-loader">
+  <img src="/images/logo.png" class="loader-logo" onerror="this.style.display='none'"/>
+  <div class="loader-text">Mithai<span class="logo-krishna">Krishna</span></div>
+  <div class="loader-sub">EST. 1950</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+<nav>
+  <a href="/" class="logo">
+    <img src="/images/logo.png" class="logo-img" onerror="this.style.display='none'" alt="logo"/>
+    <div><div class="logo-text">Mithai<span class="logo-krishna">Krishna</span></div><div class="logo-sub">A TRADITIONAL 1950 PURE GHEE SWEETS</div></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li><li><a href="/shop">Shop</a></li>
+    <li><a href="/search">🔍 Search</a></li><li><a href="/orders">My Orders</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+    <div class="nav-icons">
+    <a href="https://instagram.com" target="_blank" class="nav-icon-btn" title="Instagram" aria-label="Instagram">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+    </a>
+    <a href="/search" class="nav-icon-btn" title="Search" aria-label="Search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    </a>
+    <button class="nav-icon-btn" id="nav-auth-btn" onclick="window.location.href='/account'" title="Account" aria-label="Account">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-icon-label" id="nav-user-label"></span>
+    </button>
+    <a href="/cart" class="nav-icon-btn nav-cart-icon" title="Cart" aria-label="Cart">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="cart-badge cart-count" style="position:absolute;top:-6px;right:-6px">0</span>
+    </a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1>Your Cart 🛒</h1>
+  <p>Review your items before checkout</p>
+</div>
+
+<section class="section">
+  <div id="cart-content"></div>
+</section>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkout-modal" onclick="if(event.target===this)closeModal('checkout-modal')">
+  <div class="modal" style="max-width:540px">
+    <button class="modal-close" onclick="closeModal('checkout-modal')">×</button>
+    <h2>Complete Your Order 🎁</h2>
+
+    <!-- Delivery Zone Checker in checkout -->
+    <div style="background:var(--cream);border-radius:12px;padding:16px;margin-bottom:20px">
+      <div style="font-size:13px;font-weight:700;color:var(--text-dark);margin-bottom:8px">🚚 Check if we deliver to your area</div>
+      <div class="pincode-row">
+        <input id="co-pincode" placeholder="Enter your pincode" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')"/>
+        <button onclick="checkDeliveryInCheckout()">Check</button>
+      </div>
+      <div id="co-delivery-result" style="margin-top:10px;font-size:13px;font-weight:600;display:none"></div>
+    </div>
+
+    <div class="form-group"><label>Full Delivery Address *</label><textarea id="co-address" rows="3" placeholder="House no, Street, Area, City, Pincode..."></textarea></div>
+    <div class="form-group"><label>Phone Number *</label><input id="co-phone" placeholder="+91 XXXXX XXXXX"/></div>
+    <div class="form-group"><label>Payment Method</label>
+      <select id="co-payment" class="form-control">
+        <option value="cod">💵 Cash on Delivery</option>
+        <option value="upi">📱 UPI (GPay / PhonePe)</option>
+        <option value="card">💳 Credit / Debit Card</option>
+        <option value="netbanking">🏦 Net Banking</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Special Instructions <span style="font-weight:400;color:var(--text-light)">(optional)</span></label>
+      <textarea id="co-notes" rows="2" placeholder="Any special requests, allergies, etc..."></textarea>
+    </div>
+    <!-- Coupon Code -->
+    <div style="margin-bottom:16px">
+      <label style="font-size:13px;font-weight:700;color:var(--text-dark);display:block;margin-bottom:8px">🎟️ Have a Coupon Code?</label>
+      <div style="display:flex;gap:8px">
+        <input id="co-coupon" placeholder="Enter code e.g. WELCOME10" style="flex:1;padding:10px 14px;border:2px solid #e0d0c0;border-radius:10px;font-family:Nunito,sans-serif;font-size:14px;font-weight:600;outline:none;text-transform:uppercase" oninput="this.value=this.value.toUpperCase()"/>
+        <button onclick="applyCoupon()" style="background:var(--red);color:white;border:none;padding:10px 16px;border-radius:10px;cursor:pointer;font-family:Nunito,sans-serif;font-weight:700;font-size:13px;white-space:nowrap">Apply</button>
+      </div>
+      <div id="coupon-result" style="margin-top:8px;font-size:13px;font-weight:700;display:none"></div>
+    </div>
+    <div style="background:var(--cream);border-radius:12px;padding:16px;margin-bottom:20px">
+      <div class="summary-row"><span>Items Total</span><span id="co-subtotal">₹0</span></div>
+      <div class="summary-row" id="co-discount-row" style="display:none;color:#16a34a"><span>🎟️ Coupon Discount</span><span id="co-discount-val" style="color:#16a34a;font-weight:700"></span></div>
+      <div class="summary-row"><span>Delivery</span><span style="color:#22c55e;font-weight:700">FREE 🚚</span></div>
+      <div class="summary-row total" style="padding-top:14px"><span>Total Amount</span><span id="co-total">₹0</span></div>
+    </div>
+    <button class="btn-primary" style="width:100%;font-size:16px;padding:15px" onclick="placeOrder()">✅ Place Order →</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="auth-modal" onclick="if(event.target===this)closeModal('auth-modal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('auth-modal')">×</button>
+    <div style="text-align:center;margin-bottom:20px">
+      <img src="/images/logo.png" style="height:60px;object-fit:contain;border-radius:8px" onerror="this.style.display='none'"/>
+      <h2 style="margin-top:10px;font-family:'Playfair Display',serif">Welcome to Mithai<span class="logo-krishna">Krishna</span></h2>
+    </div>
+    <!-- Main tabs: Login / Register / WhatsApp -->
+    <div style="display:flex;border:2px solid var(--red);border-radius:12px;overflow:hidden;margin-bottom:20px">
+      <button id="tab-login" onclick="switchTab('login')" style="flex:1;padding:10px;border:none;background:var(--red);color:var(--gold);cursor:pointer;font-family:Nunito,sans-serif;font-weight:800;font-size:13px">📧 Login</button>
+      <button id="tab-register" onclick="switchTab('register')" style="flex:1;padding:10px;border:none;background:white;color:#888;cursor:pointer;font-family:Nunito,sans-serif;font-weight:600;font-size:13px">Register</button>
+      <button id="tab-whatsapp" onclick="switchTab('whatsapp')" style="flex:1;padding:10px;border:none;background:white;color:#888;cursor:pointer;font-family:Nunito,sans-serif;font-weight:600;font-size:13px">📱 WhatsApp</button>
+    </div>
+    <!-- Email Login -->
+    <div id="form-login" style="display:block">
+      <div class="form-group"><label>Email Address</label><input type="email" id="login-email" placeholder="you@email.com" onkeydown="if(event.key==='Enter')handleLogin(event)"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')handleLogin(event)"/></div>
+      <button class="btn-primary" style="width:100%;margin-bottom:10px" onclick="handleLogin(event)">Login →</button>
+      <div style="text-align:center"><a href="/forgot-password" style="font-size:13px;color:var(--red);text-decoration:none;font-weight:700">Forgot Password?</a></div>
+    </div>
+    <!-- Register -->
+    <div id="form-register" style="display:none">
+      <div class="form-group"><label>Full Name *</label><input id="reg-name" placeholder="Your full name"/></div>
+      <div class="form-group"><label>Email Address *</label><input type="email" id="reg-email" placeholder="you@email.com"/></div>
+      <div class="form-group"><label>Phone Number</label><input id="reg-phone" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="form-group"><label>Password * <span style="font-weight:400;color:var(--text-light)">(min 6 chars)</span></label><input type="password" id="reg-password" placeholder="••••••••"/></div>
+      <button class="btn-primary" style="width:100%" onclick="handleRegister(event)">Create Account →</button>
+    </div>
+    <!-- WhatsApp OTP -->
+    <div id="form-whatsapp" style="display:none">
+      <div id="wa-step-1">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="font-size:48px;margin-bottom:8px">📱</div>
+          <p style="font-size:14px;color:var(--text-mid);font-weight:600;line-height:1.7">Login with your WhatsApp number.<br>We'll send you an OTP via WhatsApp!</p>
+        </div>
+        <div class="form-group"><label>WhatsApp Number *</label><input id="wa-phone-input" placeholder="+91 XXXXX XXXXX" onkeydown="if(event.key==='Enter')sendWhatsAppOTP()"/></div>
+        <button id="wa-send-otp-btn" class="btn-primary" style="width:100%;background:linear-gradient(135deg,#25D366,#128C7E)" onclick="sendWhatsAppOTP()">📱 Send OTP via WhatsApp</button>
+        <p style="text-align:center;font-size:12px;color:var(--text-light);margin-top:12px;font-weight:600">OTP valid for 10 minutes</p>
+      </div>
+      <div id="wa-step-2" style="display:none">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="font-size:48px;margin-bottom:8px">✅</div>
+          <p style="font-size:14px;color:var(--text-mid);font-weight:600">OTP sent! Check your WhatsApp</p>
+          <p style="font-size:12px;color:var(--text-light);margin-top:4px" id="wa-phone-display"></p>
+        </div>
+        <div class="form-group"><label>Enter 6-digit OTP</label>
+          <input id="wa-otp-input" placeholder="• • • • • •" maxlength="6" style="text-align:center;font-size:24px;font-weight:800;letter-spacing:8px" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter')verifyWhatsAppOTP()"/>
+        </div>
+        <button id="wa-verify-btn" class="btn-primary" style="width:100%;margin-bottom:12px;background:linear-gradient(135deg,#25D366,#128C7E)" onclick="verifyWhatsAppOTP()">✅ Verify & Login</button>
+        <div style="text-align:center;display:flex;gap:12px;justify-content:center">
+          <button onclick="resendWhatsAppOTP()" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:13px;font-weight:700;font-family:Nunito,sans-serif">↩ Change Number</button>
+          <button onclick="sendWhatsAppOTP()" style="background:none;border:none;color:var(--text-light);cursor:pointer;font-size:13px;font-weight:700;font-family:Nunito,sans-serif">🔄 Resend OTP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <div id="form-register" style="display:none">
+      <div class="form-group"><label>Full Name *</label><input id="reg-name" placeholder="Your name"/></div>
+      <div class="form-group"><label>Email *</label><input type="email" id="reg-email" placeholder="you@email.com"/></div>
+      <div class="form-group"><label>Phone</label><input id="reg-phone" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="form-group"><label>Password *</label><input type="password" id="reg-password" placeholder="Min 6 characters"/></div>
+      <button class="btn-primary" style="width:100%" onclick="handleRegister(event)">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- RECOMMENDED SWEETS -->
+<section id="recommended-section" style="display:none;padding:56px 8%;background:linear-gradient(180deg,#fff8f2 0%,#fff 100%);border-top:3px solid #f0e0d0;position:relative;overflow:hidden">
+  <!-- Decorative background -->
+  <div style="position:absolute;top:-40px;right:-40px;font-size:200px;opacity:0.04;pointer-events:none;user-select:none">🍬</div>
+  <div style="position:absolute;bottom:-40px;left:-20px;font-size:160px;opacity:0.04;pointer-events:none;user-select:none">🪔</div>
+
+  <!-- Header -->
+  <div style="text-align:center;margin-bottom:36px;position:relative">
+    <div style="display:inline-block;background:linear-gradient(135deg,#8B1A1A,#D4A843);color:white;font-size:11px;font-weight:800;letter-spacing:3px;padding:5px 18px;border-radius:20px;margin-bottom:14px">✨ COMPLETE YOUR ORDER</div>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(26px,4vw,40px);color:var(--text-dark);margin:0 0 10px;font-weight:700">Customers Also <em style="color:var(--red);font-style:italic">Loved</em> These</h2>
+    <p style="color:var(--text-light);font-size:14px;font-weight:600;max-width:480px;margin:0 auto;line-height:1.7">Add more traditional flavours to your box — handpicked just for you</p>
+    <div style="width:60px;height:3px;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:2px;margin:16px auto 0"></div>
+  </div>
+
+  <!-- Filter tabs -->
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:28px" id="rec-filter-tabs">
+    <button onclick="filterRec('all',this)" class="rec-tab active" style="padding:8px 20px;border-radius:30px;border:2px solid var(--red);background:var(--red);color:white;font-family:Nunito,sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all 0.2s">All</button>
+    <button onclick="filterRec('sweet',this)" class="rec-tab" style="padding:8px 20px;border-radius:30px;border:2px solid #e0d0c0;background:white;color:var(--text-dark);font-family:Nunito,sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all 0.2s">🍬 Sweets</button>
+    <button onclick="filterRec('namkeen',this)" class="rec-tab" style="padding:8px 20px;border-radius:30px;border:2px solid #e0d0c0;background:white;color:var(--text-dark);font-family:Nunito,sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all 0.2s">🥨 Namkeen</button>
+  </div>
+
+  <!-- Products grid -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px;max-width:1100px;margin:0 auto" id="rec-products"></div>
+
+  <!-- View all link -->
+  <div style="text-align:center;margin-top:32px">
+    <a href="/shop" style="display:inline-flex;align-items:center;gap:8px;color:var(--red);font-weight:700;font-size:14px;text-decoration:none;border:2px solid var(--red);padding:11px 28px;border-radius:30px;transition:all 0.2s" onmouseover="this.style.background='var(--red)';this.style.color='white'" onmouseout="this.style.background='transparent';this.style.color='var(--red)'">
+      View Full Shop 🛍️
+    </a>
+  </div>
+</section>
+
+<footer style="background:#f5f0eb;border-top:1px solid #e0d8d0;font-family:'DM Sans',sans-serif">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:32px 5% 24px;border-bottom:1px solid #e0d8d0">
+    <div style="display:flex;align-items:center;gap:18px">
+      <img src="/images/logo.png" style="height:72px;width:72px;object-fit:contain;border-radius:50%;border:2px solid #e0d8d0" onerror="this.style.display='none'"/>
+      <div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:3px;color:#8B1A1A;text-transform:uppercase;margin-bottom:6px">A SWEET TRADITION</div>
+        <p style="font-size:14px;color:#4a4540;line-height:1.7;margin:0;max-width:380px">Rooted in our sweet traditions, we draw inspiration from the cherished practices of our ancestors.</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <span style="font-size:12px;font-weight:700;letter-spacing:2px;color:#7a7570;text-transform:uppercase">FOLLOW US</span>
+      <a href="https://facebook.com" target="_blank" style="width:40px;height:40px;border-radius:50%;background:#1a1512;display:flex;align-items:center;justify-content:center;text-decoration:none" onmouseover="this.style.background='#8B1A1A'" onmouseout="this.style.background='#1a1512'"><svg width="17" height="17" viewBox="0 0 24 24" fill="white"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+      <a href="https://instagram.com" target="_blank" style="width:40px;height:40px;border-radius:50%;background:#1a1512;display:flex;align-items:center;justify-content:center;text-decoration:none" onmouseover="this.style.background='#8B1A1A'" onmouseout="this.style.background='#1a1512'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+      
+      <a href="https://wa.me/919032275566" target="_blank" style="width:40px;height:40px;border-radius:50%;background:#1a1512;display:flex;align-items:center;justify-content:center;text-decoration:none" onmouseover="this.style.background='#25D366'" onmouseout="this.style.background='#1a1512'"><svg width="17" height="17" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
+    </div>
+  </div>
+  <div class="footer-links-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.4fr;gap:32px;padding:40px 8% 48px;align-items:start">
+    <div><h5 style="font-size:11px;font-weight:800;letter-spacing:2px;color:#7a7570;text-transform:uppercase;margin:0 0 18px">PRODUCTS</h5><ul style="list-style:none;padding:0;margin:0"><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">All Products</a></li><li style="margin-bottom:12px"><a href="/shop?type=sweet" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Sweets</a></li><li style="margin-bottom:12px"><a href="/shop?type=namkeen" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Khara / Snaks</a></li><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Gift Boxes</a></li><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Festival Special</a></li></ul></div>
+    <div><h5 style="font-size:11px;font-weight:800;letter-spacing:2px;color:#7a7570;text-transform:uppercase;margin:0 0 18px">SHOP ONLINE</h5><ul style="list-style:none;padding:0;margin:0"><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Visakhapatnam</a></li><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Pan India</a></li><li style="margin-bottom:12px"><a href="/contact" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Bulk &amp; B2B</a></li><li style="margin-bottom:12px"><a href="/contact" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Store Locations</a></li></ul></div>
+    <div><h5 style="font-size:11px;font-weight:800;letter-spacing:2px;color:#7a7570;text-transform:uppercase;margin:0 0 18px">QUICK LINKS</h5><ul style="list-style:none;padding:0;margin:0"><li style="margin-bottom:12px"><a href="/" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Home</a></li><li style="margin-bottom:12px"><a href="/shop" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Shop</a></li><li style="margin-bottom:12px"><a href="/contact" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Contact Us</a></li><li style="margin-bottom:12px"><a href="/orders" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">My Orders</a></li><li style="margin-bottom:12px"><a href="/account" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">My Account</a></li></ul></div>
+    <div><h5 style="font-size:11px;font-weight:800;letter-spacing:2px;color:#7a7570;text-transform:uppercase;margin:0 0 18px">POLICIES</h5><ul style="list-style:none;padding:0;margin:0"><li style="margin-bottom:12px"><a href="/terms" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Privacy Policy</a></li><li style="margin-bottom:12px"><a href="/terms" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Terms &amp; Conditions</a></li><li style="margin-bottom:12px"><a href="/terms" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Shipping Policy</a></li><li style="margin-bottom:12px"><a href="/terms" style="font-size:14px;color:#1a1512;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#1a1512'">Refund Policy</a></li></ul></div>
+    <div><h5 style="font-size:20px;font-weight:600;font-family:'Cormorant Garamond',serif;color:#1a1512;margin:0 0 16px">Corporate Office</h5><div style="font-size:14px;font-weight:700;color:#1a1512;margin-bottom:14px">MithaiKrishna</div><div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;font-size:13px;color:#4a4540;line-height:1.6"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7a7570" stroke-width="2" style="flex-shrink:0;margin-top:2px"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Opp. ANR Shopping Mall,<br>Dwaraka Nagar,<br>Visakhapatnam – 530016</span></div><div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;font-size:13px;color:#4a4540"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7a7570" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.07 3.32 2 2 0 0 1 3.06 1H6a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><a href="tel:+919032275566" style="color:#4a4540;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#4a4540'">+91 90322 75566</a></div><div style="display:flex;gap:12px;align-items:center;font-size:13px;color:#4a4540"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7a7570" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><a href="mailto:mithaikrishna.sales@gmail.com" style="color:#4a4540;text-decoration:none" onmouseover="this.style.color='#8B1A1A'" onmouseout="this.style.color='#4a4540'">mithaikrishna.sales@gmail.com</a></div></div>
+  </div>
+  <div style="border-top:1px solid #e0d8d0;padding:20px 8%;text-align:center;font-size:12px;color:#7a7570">
+    © 2026 MithaiKrishna. All rights reserved. Made with ❤️ in Visakhapatnam, Andhra Pradesh.
+  </div>
+</footer>
+
+<script src="/js/main.js"></script>
+<script>
+// ── DELIVERY PRICING (same site-wide default used on checkout) ──
+let siteDefaultDelivery = { minOrder: 2500, fee: 99 };
+async function loadSiteDefaultDelivery() {
+  try {
+    const s = await fetch('/api/admin/settings/public').then(r => r.json());
+    siteDefaultDelivery = {
+      minOrder: parseFloat(s.default_free_delivery_threshold) || 2500,
+      fee: parseFloat(s.default_delivery_fee) || 99
+    };
+  } catch(e) { /* keep fallback default above */ }
+  renderCart(); // re-render once real settings are loaded, in case fee differs from the fallback default
+}
+function getCartDeliveryFee(subtotal) {
+  const { minOrder, fee } = siteDefaultDelivery;
+  if (minOrder > 0 && subtotal >= minOrder) return 0;
+  return fee || 0;
+}
+
+function renderCart() {
+  const items = Cart.get();
+  const content = document.getElementById('cart-content');
+  if (!items.length) {
+    content.innerHTML = `<div class="empty-cart"><span class="icon">🛒</span><h2 style="font-family:'Playfair Display',serif;color:var(--text-dark);margin-bottom:12px">Your cart is empty</h2><p style="color:var(--text-light);margin-bottom:28px">Add some delicious sweets to get started!</p><a href="/shop" class="btn-primary">Browse Sweets →</a></div>`;
+    return;
+  }
+  const total = Cart.total();
+  const deliveryFee = getCartDeliveryFee(total);
+  const grandTotal = total + deliveryFee;
+  content.innerHTML = `
+    <div class="cart-grid">
+      <div>
+        <h3 style="margin-bottom:20px;color:var(--text-dark);font-size:18px;font-weight:800">${items.length} item${items.length>1?'s':''} in your cart</h3>
+        ${items.map(item => `
+          <div class="cart-item">
+            <div class="cart-item-thumb">
+              ${item.image ? `<img src="${item.image}" alt="${item.name}"/>` : getSweetEmoji(item.name)}
+            </div>
+            <div class="cart-item-info">
+              <h4>${item.name}</h4>
+              <p>₹${item.price}${item.weight ? ` · ${item.weight}` : ''}</p>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty(${item.product_id},${item.quantity-1})">−</button>
+              <span class="qty-num">${item.quantity}</span>
+              <button class="qty-btn" onclick="changeQty(${item.product_id},${item.quantity+1})">+</button>
+            </div>
+            <div style="font-weight:800;color:var(--red);font-size:15px;flex-shrink:0">₹${item.price*item.quantity}</div>
+            <button class="cart-remove" onclick="removeItem(${item.product_id})" title="Remove">🗑️</button>
+          </div>`).join('')}
+      </div>
+      <div>
+        <div class="cart-summary">
+          <h3 style="margin-bottom:20px;color:var(--text-dark);font-size:18px;font-weight:800">Order Summary</h3>
+          ${items.map(i => `<div class="summary-row"><span>${i.name} × ${i.quantity}</span><span>₹${i.price*i.quantity}</span></div>`).join('')}
+          <div class="summary-row"><span>Delivery</span><span style="color:${deliveryFee>0?'var(--text-dark)':'#22c55e'};font-weight:700">${deliveryFee>0?'₹'+deliveryFee:'FREE 🚚'}</span></div>
+          ${deliveryFee > 0 ? `<div style="background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:12px;color:#9a3412;font-weight:600">🚚 Add ₹${(siteDefaultDelivery.minOrder - total)} more to get <strong>FREE delivery!</strong></div>` : `<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:12px;color:#166534;font-weight:600">🎉 You've unlocked FREE delivery!</div>`}
+          <div class="summary-row total"><span>Total</span><span>₹${grandTotal}</span></div>
+          <button class="btn-primary" style="width:100%;margin-top:20px;font-size:15px;padding:14px" onclick="goCheckout()">Proceed to Checkout →</button>
+          <a href="/shop" style="display:block;text-align:center;margin-top:14px;color:var(--text-light);font-size:13px;text-decoration:none;font-weight:700">← Continue Shopping</a>
+        </div>
+      </div>
+    </div>`;
+}
+
+function changeQty(pid, qty) { if (qty < 1) Cart.remove(pid); else Cart.updateQty(pid, qty); renderCart(); }
+function removeItem(pid) { Cart.remove(pid); renderCart(); showToast('Item removed from cart'); }
+
+function goCheckout() {
+  if (!Auth.isLoggedIn()) { window.location.href = '/account?return=/checkout'; return; }
+  window.location.href = '/checkout';
+  return; // rest of function kept but not used
+  // -- old modal code below (kept for reference) --
+  const total = Cart.total();
+  document.getElementById('co-subtotal').textContent = '₹' + total;
+  document.getElementById('co-total').textContent = '₹' + total;
+  // Reset coupon state
+  appliedCoupon = null;
+  const couponInput = document.getElementById('co-coupon');
+  if (couponInput) { couponInput.value = ''; couponInput.disabled = false; }
+  const couponResult = document.getElementById('coupon-result');
+  if (couponResult) couponResult.style.display = 'none';
+  const discountRow = document.getElementById('co-discount-row');
+  if (discountRow) discountRow.style.display = 'none';
+  const user = Auth.getUser();
+  if (user?.phone) document.getElementById('co-phone').value = user.phone;
+  openModal('checkout-modal');
+}
+async function checkDeliveryInCheckout() {
+  const pin = document.getElementById('co-pincode').value.trim();
+  const result = document.getElementById('co-delivery-result');
+  if (pin.length !== 6) { result.style.display='block'; result.style.color='var(--red)'; result.textContent='⚠️ Enter valid 6-digit pincode'; return; }
+  const data = await api('/delivery/check/' + pin);
+  result.style.display = 'block';
+  if (data.available) {
+    result.style.color = '#22c55e';
+    result.textContent = `✅ Delivery available to ${data.zone.area}! Time: ${data.zone.delivery_time}${data.zone.min_order > 0 ? ` · Min order ₹${data.zone.min_order}` : ''}`;
+    // Auto-fill pincode in address if address is empty
+    const addr = document.getElementById('co-address');
+    if (!addr.value.trim()) addr.placeholder = `Enter your full address in ${data.zone.area} - ${pin}`;
+  } else {
+    result.style.color = 'var(--red)';
+    result.textContent = `❌ Pincode ${pin} not in our list. Call us: +91 90322 75566`;
+  }
+}
+
+let appliedCoupon = null;
+
+async function applyCoupon() {
+  const code = document.getElementById('co-coupon')?.value?.trim();
+  const resultEl = document.getElementById('coupon-result');
+  if (!code) { showToast('⚠️ Enter a coupon code'); return; }
+  const subtotal = Cart.total();
+  const data = await api('/admin/coupons/validate', 'POST', { code, order_total: subtotal });
+  resultEl.style.display = 'block';
+  if (data.valid) {
+    appliedCoupon = { code: data.code, discount: data.discount };
+    resultEl.style.color = '#16a34a';
+    resultEl.textContent = `✅ Coupon applied! You save ₹${data.discount}`;
+    document.getElementById('co-discount-row').style.display = 'flex';
+    document.getElementById('co-discount-val').textContent = '-₹' + data.discount;
+    document.getElementById('co-total').textContent = '₹' + (subtotal - data.discount);
+    document.getElementById('co-coupon').disabled = true;
+  } else {
+    appliedCoupon = null;
+    resultEl.style.color = '#dc2626';
+    resultEl.textContent = '❌ ' + (data.error || 'Invalid coupon');
+  }
+}
+
+async function placeOrder() {
+  const address = document.getElementById('co-address').value.trim();
+  const phone = document.getElementById('co-phone').value.trim();
+  if (!address) { showToast('⚠️ Please enter delivery address'); return; }
+  if (!phone) { showToast('⚠️ Please enter phone number'); return; }
+  const btn = document.querySelector('#checkout-modal .btn-primary');
+  btn.textContent = 'Placing order...'; btn.disabled = true;
+  const items = Cart.get();
+  const subtotal = Cart.total();
+  const discount = appliedCoupon ? appliedCoupon.discount : 0;
+  const finalTotal = subtotal - discount;
+  const data = await api('/orders', 'POST', {
+    items: items.map(i => ({ product_id: i.product_id, quantity: i.quantity, price: i.price })),
+    delivery_address: address, phone,
+    payment_method: document.getElementById('co-payment').value,
+    notes: document.getElementById('co-notes').value,
+    coupon_code: appliedCoupon ? appliedCoupon.code : '',
+    discount_amount: discount,
+    final_total: finalTotal
+  });
+  btn.textContent = '✅ Place Order →'; btn.disabled = false;
+  if (data.success) {
+    Cart.clear();
+    appliedCoupon = null;
+    closeModal('checkout-modal');
+    const orderId = '#MK-' + String(data.order_id).padStart(5,'0');
+    document.getElementById('cart-content').innerHTML = `
+      <div style="text-align:center;padding:80px 20px;max-width:500px;margin:0 auto">
+        <div style="font-size:80px;margin-bottom:20px">🎉</div>
+        <h2 style="font-family:'Playfair Display',serif;color:var(--text-dark);margin-bottom:12px">Order Placed Successfully!</h2>
+        <div style="background:linear-gradient(135deg,var(--red),var(--light-red));color:white;padding:20px;border-radius:16px;margin:20px 0">
+          <div style="font-size:14px;opacity:0.85;font-weight:600">Your Order ID</div>
+          <div style="font-size:32px;font-weight:800;font-family:Nunito,sans-serif;letter-spacing:2px">${orderId}</div>
+          <div style="font-size:13px;opacity:0.85;margin-top:4px;font-weight:600">Save this for tracking</div>
+        </div>
+        ${discount > 0 ? `<div style="background:#dcfce7;color:#16a34a;padding:12px;border-radius:10px;margin-bottom:16px;font-weight:700">🎟️ You saved ₹${discount} with coupon!</div>` : ''}
+        <p style="color:var(--text-light);font-size:14px;margin-bottom:28px;font-weight:600">
+          📧 Confirmation email sent! Track your order in My Orders page.
+        </p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <a href="/orders" class="btn-primary" style="text-decoration:none">📦 Track Order →</a>
+          <a href="/shop" style="border:2px solid var(--red);color:var(--red);padding:13px 24px;border-radius:30px;text-decoration:none;font-weight:700;font-size:15px">Continue Shopping</a>
+        </div>
+      </div>`;
+    window.scrollTo(0,0);
+  } else {
+    showToast('❌ ' + (data.error || 'Something went wrong. Please try again.'));
+  }
+}
+
+renderCart();
+loadSiteDefaultDelivery();
+</script>
+
+<button id="back-top-btn" class="back-top">↑</button>
+<script src="/js/enhancements.js"></script>
+
+<script>
+// ── RECOMMENDED SECTION ──
+let allRecProducts = [];
+
+async function loadRecommended() {
+  const items = Cart.get();
+  if (!items.length) return;
+  const cartIds = items.map(i => i.product_id);
+
+  // Fetch featured products - both sweet and namkeen
+  const sweetProds = await api('/products?featured=1&type=sweet&limit=12');
+  const namkeenProds = await api('/products?featured=1&type=namkeen&limit=6');
+  const allFeatured = [...(Array.isArray(sweetProds)?sweetProds:[]), ...(Array.isArray(namkeenProds)?namkeenProds:[])];
+  allRecProducts = allFeatured.filter(p => !cartIds.includes(p.id)).slice(0, 12);
+  // If not enough, fill with random products
+  if (allRecProducts.length < 8) {
+    const more = await api('/products?limit=20');
+    const extra = Array.isArray(more) ? more.filter(p => !cartIds.includes(p.id) && !allRecProducts.find(x=>x.id===p.id)) : [];
+    allRecProducts = [...allRecProducts, ...extra].slice(0, 12);
+  }
+
+  if (!allRecProducts.length) return;
+  document.getElementById('recommended-section').style.display = 'block';
+
+  // Load variants in bulk
+  const recVarMap = {};
+  try {
+    const ids = allRecProducts.map(p=>p.id).join(',');
+    const bulk = await api('/variants/bulk?ids='+ids);
+    if (bulk && typeof bulk === 'object' && !bulk.error) Object.assign(recVarMap, bulk);
+    else {
+      await Promise.all(allRecProducts.map(async p => {
+        const v = await api('/variants/'+p.id);
+        if (Array.isArray(v) && v.length) recVarMap[p.id] = v;
+      }));
+    }
+  } catch(e) {}
+  renderRec(allRecProducts, recVarMap);
+}
+
+let _recVarMap = {};
+function renderRec(products, varMap) {
+  if (varMap) _recVarMap = varMap;
+  document.getElementById('rec-products').innerHTML = products.map(p => {
+    const isSweet = p.type !== 'namkeen';
+    const emoji = isSweet ? getSweetEmoji(p.name) : getNamkeenEmoji(p.name);
+    const vars = (_recVarMap[p.id] || []);
+    const def = vars[1] || vars[0];
+    const defPrice = def ? def.price : p.price;
+    const defWeight = def ? def.weight : (p.weight||'500g');
+    return `
+    <div class="rec-card" data-type="${p.type||'sweet'}" style="background:white;border-radius:18px;overflow:hidden;border:2px solid #f0e0d0;transition:all 0.25s;box-shadow:0 2px 8px rgba(0,0,0,0.04);position:relative"
+      onmouseover="this.style.borderColor='var(--red)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 12px 32px rgba(139,26,26,0.12)'"
+      onmouseout="this.style.borderColor='#f0e0d0';this.style.transform='translateY(0)';this.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)'">
+      <div style="position:absolute;top:10px;left:10px;z-index:2;background:${isSweet ? 'rgba(139,26,26,0.85)' : 'rgba(21,128,61,0.85)'};color:white;font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 10px;border-radius:20px">
+        ${isSweet ? '🍬 SWEET' : '🌶️ KHARA'}
+      </div>
+      <div style="height:130px;background:linear-gradient(135deg,${isSweet ? '#FFF0E8,#FFE4D0' : '#F0FFF0,#DCFCE7'});display:flex;align-items:center;justify-content:center;font-size:62px;position:relative">
+        ${p.image ? `<img src="${p.image}" style="width:100%;height:100%;object-fit:cover" onerror="this.outerHTML='<span style=font-size:62px>${emoji}</span>'"/>` : emoji}
+      </div>
+      <div style="padding:14px">
+        <div style="font-size:14px;font-weight:700;color:var(--text-dark);margin-bottom:3px;line-height:1.3">${p.name}</div>
+        ${vars.length > 1 ? `<div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap" id="rec-ws-${p.id}">
+          ${vars.map((v,i) => `<button onclick="selRecVar(${p.id},${v.price},'${v.weight}',this)"
+            style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;border:1.5px solid ${i===1?'#8B1A1A':'#e8ddd0'};background:${i===1?'#8B1A1A':'white'};color:${i===1?'white':'#7a6550'};cursor:pointer"
+            data-price="${v.price}" data-weight="${v.weight}">${v.weight}</button>`).join('')}
+        </div>` : `<div style="font-size:12px;color:var(--text-light);font-weight:600;margin-bottom:8px">${defWeight}</div>`}
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:18px;font-weight:800;color:var(--red);line-height:1" id="rec-price-${p.id}">₹${defPrice}</div>
+            <div style="font-size:10px;color:var(--text-light);font-weight:600" id="rec-wt-${p.id}">${defWeight}</div>
+          </div>
+          <button onclick="addRecToCart({id:${p.id},product_id:${p.id},name:'${p.name.replace(/'/g,"\'")}',price:parseFloat(document.getElementById('rec-price-${p.id}').textContent.replace('₹','')),weight:document.getElementById('rec-wt-${p.id}').textContent,image:'${p.image||''}',type:'${p.type||'sweet'}'},this)"
+            style="background:linear-gradient(135deg,var(--red),#a82020);color:white;border:none;padding:9px 16px;border-radius:10px;cursor:pointer;font-size:12px;font-weight:700;font-family:'DM Sans',sans-serif;transition:all 0.2s;display:flex;align-items:center;gap:5px">
+            🛒 Add
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selRecVar(pid, price, weight, btn) {
+  document.querySelectorAll('#rec-ws-'+pid+' button').forEach(b => {
+    b.style.background='white'; b.style.color='#7a6550'; b.style.borderColor='#e8ddd0';
+  });
+  btn.style.background='#8B1A1A'; btn.style.color='white'; btn.style.borderColor='#8B1A1A';
+  document.getElementById('rec-price-'+pid).textContent='₹'+price;
+  document.getElementById('rec-wt-'+pid).textContent=weight;
+}
+
+function getNamkeenEmoji(name) {
+  const n=(name||'').toLowerCase();
+  if(n.includes('cashew'))return'🥜';
+  if(n.includes('mixture')||n.includes('mix'))return'🌀';
+  if(n.includes('muruku')||n.includes('chakli')||n.includes('jantik'))return'🌀';
+  if(n.includes('chegodi')||n.includes('chekkalu'))return'🫓';
+  if(n.includes('boondi'))return'🟡';
+  if(n.includes('sev')||n.includes('karam'))return'🍜';
+  if(n.includes('puvvulu'))return'🌸';
+  if(n.includes('ribbon')||n.includes('pakoda'))return'🎀';
+  return'🥨';
+}
+
+function filterRec(type, btn) {
+  // Update tab styles
+  document.querySelectorAll('.rec-tab').forEach(t => {
+    t.style.background = 'white';
+    t.style.color = 'var(--text-dark)';
+    t.style.borderColor = '#e0d0c0';
+  });
+  btn.style.background = 'var(--red)';
+  btn.style.color = 'white';
+  btn.style.borderColor = 'var(--red)';
+
+  const filtered = type === 'all' ? allRecProducts : allRecProducts.filter(p => p.type === type);
+  renderRec(filtered.length ? filtered : allRecProducts, null);
+}
+
+function addRecToCart(product, btn) {
+  // Check if already in cart
+  const inCart = Cart.get().find(i => i.product_id === product.product_id);
+  if (inCart) {
+    Cart.updateQty(product.product_id, inCart.quantity + 1);
+    showToast(`✅ Added one more ${product.name}!`);
+  } else {
+    Cart.add(product);
+    showToast(`🛒 ${product.name} added to cart!`);
+  }
+  // Button feedback
+  const orig = btn.innerHTML;
+  btn.innerHTML = '✅ Added!';
+  btn.style.background = 'linear-gradient(135deg,#16a34a,#15803d)';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = orig;
+    btn.style.background = 'linear-gradient(135deg,var(--red),#a82020)';
+    btn.disabled = false;
+  }, 1500);
+  // Refresh cart display
+  renderCart();
+  // Remove from recommendations since it's now in cart
+  allRecProducts = allRecProducts.filter(p => p.product_id !== product.product_id || p.id !== product.id);
+  // Rebuild after short delay so user sees the feedback
+  setTimeout(() => {
+    const activeTab = document.querySelector('.rec-tab[style*="var(--red)"]');
+    const type = activeTab ? (activeTab.textContent.trim().includes('Sweet') ? 'sweet' : activeTab.textContent.trim().includes('Namkeen') ? 'namkeen' : 'all') : 'all';
+    const filtered = type === 'all' ? allRecProducts : allRecProducts.filter(p => p.type === type);
+    if (allRecProducts.length) renderRec(filtered.length ? filtered : allRecProducts);
+    else document.getElementById('recommended-section').style.display = 'none';
+  }, 1600);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadRecommended();
+  // Also reload after cart changes so recs stay fresh
+  document.addEventListener('cart-updated', loadRecommended);
+});
+</script>
+
+</body>
+</html>
